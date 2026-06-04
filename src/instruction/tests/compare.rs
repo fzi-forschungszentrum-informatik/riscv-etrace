@@ -135,16 +135,16 @@ where
     assert_eq!(
         kind.is_ecall_or_ebreak(),
         other.is_ecall_or_ebreak(),
-        "Disaggreement on return from trap for {insn:0x} ({kind:?} vs. {other:?})"
+        "Disaggreement on ecall or ebreak for {insn:0x} ({kind:?} vs. {other:?})"
     );
     assert_eq!(
         kind.is_call(),
         other.is_call(),
-        "Disaggreement on return from trap for {insn:0x} ({kind:?} vs. {other:?})"
+        "Disaggreement on call for {insn:0x} ({kind:?} vs. {other:?})"
     );
     assert_eq!(
         kind.is_return(),
         other.is_return(),
-        "Disaggreement on return from trap for {insn:0x} ({kind:?} vs. {other:?})"
+        "Disaggreement on return for {insn:0x} ({kind:?} vs. {other:?})"
     );
 }
