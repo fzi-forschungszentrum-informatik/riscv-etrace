@@ -147,4 +147,24 @@ where
         other.is_return(),
         "Disaggreement on return for {insn:0x} ({kind:?} vs. {other:?})"
     );
+    assert_eq!(
+        kind.is_branch(),
+        other.is_branch(),
+        "Disaggreement on branch for {insn:0x} ({kind:?} vs. {other:?})"
+    );
+    assert_eq!(
+        kind.is_inferable_jump(),
+        other.is_inferable_jump(),
+        "Disaggreement on inferable jump for {insn:0x} ({kind:?} vs. {other:?})"
+    );
+    assert_eq!(
+        kind.is_uninferable_jump(),
+        other.is_uninferable_jump(),
+        "Disaggreement on uninferable jump for {insn:0x} ({kind:?} vs. {other:?})"
+    );
+    assert_eq!(
+        kind.is_uninferable_discon(),
+        other.is_uninferable_discon(),
+        "Disaggreement on updiscon for {insn:0x} ({kind:?} vs. {other:?})"
+    );
 }
