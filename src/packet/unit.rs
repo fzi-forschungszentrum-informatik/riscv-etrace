@@ -7,8 +7,6 @@
 //! implementations of those traits.
 
 #[cfg(feature = "alloc")]
-use alloc::boxed::Box;
-#[cfg(feature = "alloc")]
 use alloc::sync::Arc;
 use core::fmt;
 
@@ -157,7 +155,7 @@ impl<T: IOptions + ?Sized> IOptions for Arc<T> {
 }
 
 #[cfg(feature = "alloc")]
-impl<T: IOptions + ?Sized> IOptions for Box<T> {
+impl<T: IOptions + ?Sized> IOptions for alloc::boxed::Box<T> {
     fn address_mode(&self) -> Option<AddressMode> {
         T::address_mode(self.as_ref())
     }
@@ -222,7 +220,7 @@ pub trait DOptions: Send + Sync {}
 impl<T: DOptions + ?Sized> DOptions for Arc<T> {}
 
 #[cfg(feature = "alloc")]
-impl<T: DOptions + ?Sized> DOptions for Box<T> {}
+impl<T: DOptions + ?Sized> DOptions for alloc::boxed::Box<T> {}
 
 #[cfg(feature = "either")]
 impl<L: DOptions, R: DOptions> DOptions for either::Either<L, R> {}
