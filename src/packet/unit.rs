@@ -219,6 +219,9 @@ impl<T: IOptions + fmt::Debug> DebugIOptions for T {}
 pub trait DOptions: Send + Sync {}
 
 #[cfg(feature = "alloc")]
+impl<T: DOptions + ?Sized> DOptions for Arc<T> {}
+
+#[cfg(feature = "alloc")]
 impl<T: DOptions + ?Sized> DOptions for Box<T> {}
 
 #[cfg(feature = "either")]
