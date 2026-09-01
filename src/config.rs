@@ -114,7 +114,7 @@ impl fmt::Display for AddressMode {
 }
 
 /// Trace protocol version
-#[derive(Copy, Clone, Default, Debug, PartialEq, Eq)]
+#[derive(Copy, Clone, Default, Debug, PartialEq, PartialOrd, Eq, Ord)]
 pub enum Version {
     V1,
     #[default]
