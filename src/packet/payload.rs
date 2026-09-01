@@ -30,6 +30,15 @@ impl<I, D> Payload<I, D> {
         }
     }
 
+    /// View this payload as a [`Synchronization`][sync::Synchronization]
+    ///
+    /// Returns the inner [`Synchronization`][sync::Synchronization] if it is
+    /// one, [`None`] otherwise.
+    pub fn as_sync(&self) -> Option<&sync::Synchronization<I, D>> {
+        self.as_instruction_trace()
+            .and_then(InstructionTrace::as_sync)
+    }
+
     /// View this payload as a [`Support`][sync::Support]
     ///
     /// Returns the inner [`Support`][sync::Support] if it is one, [`None`]
