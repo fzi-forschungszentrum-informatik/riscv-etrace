@@ -181,3 +181,12 @@ impl Version {
         }
     }
 }
+
+impl fmt::Display for Version {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::V1 => write!(f, "1"),
+            Self::V2_0 => write!(f, "2.0"),
+        }
+    }
+}
