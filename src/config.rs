@@ -5,6 +5,9 @@
 #[cfg(feature = "serde")]
 mod serde_utils;
 
+#[cfg(test)]
+mod tests;
+
 use core::fmt;
 use core::num::NonZeroU8;
 
@@ -122,6 +125,27 @@ pub enum Version {
 }
 
 impl Version {
+    /// Construct a version from a major and minor number
+    ///
+    /// Returns [`None`] for unrecognized versions.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use riscv_etrace::config::Version;
+    ///
+    /// assert_eq!(Version::new(1, 0), Some(Version::V1));
+    /// assert_eq!(Version::new(2, 0), Some(Version::V2_0));
+    /// assert_eq!(Version::new(1, 3), None);
+    /// ```
+    pub fn new(major: u8, minor: u8) -> Option<Self> {
+        match (major, minor) {
+            (1, 0) => Some(Self::V1),
+            (2, 0) => Some(Self::V2_0),
+            _ => None,
+        }
+    }
+
     /// Retrieve this version's major number
     ///
     /// # Example
