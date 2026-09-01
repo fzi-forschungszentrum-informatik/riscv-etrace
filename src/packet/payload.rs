@@ -151,15 +151,23 @@ impl<I, D> InstructionTrace<I, D> {
         }
     }
 
+    /// View this payload as a [`Synchronization`][sync::Synchronization]
+    ///
+    /// Returns the inner [`Synchronization`][sync::Synchronization] if it is
+    /// one, [`None`] otherwise.
+    pub fn as_sync(&self) -> Option<&sync::Synchronization<I, D>> {
+        match self {
+            Self::Synchronization(sync) => Some(sync),
+            _ => None,
+        }
+    }
+
     /// View this payload as a [`Support`][sync::Support]
     ///
     /// Returns the inner [`Support`][sync::Support] if it is one, [`None`]
     /// otherwise.
     pub fn as_support(&self) -> Option<&sync::Support<I, D>> {
-        match self {
-            Self::Synchronization(sync) => sync.as_support(),
-            _ => None,
-        }
+        self.as_sync().and_then(sync::Synchronization::as_support)
     }
 }
 
