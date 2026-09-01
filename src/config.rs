@@ -120,3 +120,40 @@ pub enum Version {
     #[default]
     V2_0,
 }
+
+impl Version {
+    /// Retrieve this version's major number
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use riscv_etrace::config::Version;
+    ///
+    /// assert_eq!(Version::V1.major().get(), 1);
+    /// assert_eq!(Version::V2_0.major().get(), 2);
+    /// ```
+    pub fn major(self) -> NonZeroU8 {
+        match self {
+            Self::V1 => NonZeroU8::new(1),
+            Self::V2_0 => NonZeroU8::new(2),
+        }
+        .expect("Invalid version")
+    }
+
+    /// Retrieve this version's minor number
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use riscv_etrace::config::Version;
+    ///
+    /// assert_eq!(Version::V1.minor(), 0);
+    /// assert_eq!(Version::V2_0.minor(), 0);
+    /// ```
+    pub fn minor(self) -> u8 {
+        match self {
+            Self::V1 => 0,
+            Self::V2_0 => 0,
+        }
+    }
+}
