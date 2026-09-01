@@ -118,5 +118,5 @@ impl fmt::Display for AddressMode {
 pub enum Version {
     V1,
     #[default]
-    V2,
+    V2_0,
 }
