@@ -7,7 +7,7 @@
 //! implementations of those traits.
 
 #[cfg(feature = "alloc")]
-use alloc::boxed::Box;
+use alloc::sync::Arc;
 use core::fmt;
 
 use crate::config;
@@ -128,7 +128,34 @@ pub trait IOptions: Send + Sync {
 }
 
 #[cfg(feature = "alloc")]
-impl<T: IOptions + ?Sized> IOptions for Box<T> {
+impl<T: IOptions + ?Sized> IOptions for Arc<T> {
+    fn address_mode(&self) -> Option<AddressMode> {
+        T::address_mode(self.as_ref())
+    }
+
+    fn sequentially_inferred_jumps(&self) -> Option<bool> {
+        T::sequentially_inferred_jumps(self.as_ref())
+    }
+
+    fn implicit_return(&self) -> Option<bool> {
+        T::implicit_return(self.as_ref())
+    }
+
+    fn implicit_exception(&self) -> Option<bool> {
+        T::implicit_exception(self.as_ref())
+    }
+
+    fn branch_prediction(&self) -> Option<bool> {
+        T::branch_prediction(self.as_ref())
+    }
+
+    fn jump_target_cache(&self) -> Option<bool> {
+        T::jump_target_cache(self.as_ref())
+    }
+}
+
+#[cfg(feature = "alloc")]
+impl<T: IOptions + ?Sized> IOptions for alloc::boxed::Box<T> {
     fn address_mode(&self) -> Option<AddressMode> {
         T::address_mode(self.as_ref())
     }
@@ -190,7 +217,10 @@ impl<T: IOptions + fmt::Debug> DebugIOptions for T {}
 pub trait DOptions: Send + Sync {}
 
 #[cfg(feature = "alloc")]
-impl<T: DOptions + ?Sized> DOptions for Box<T> {}
+impl<T: DOptions + ?Sized> DOptions for Arc<T> {}
+
+#[cfg(feature = "alloc")]
+impl<T: DOptions + ?Sized> DOptions for alloc::boxed::Box<T> {}
 
 #[cfg(feature = "either")]
 impl<L: DOptions, R: DOptions> DOptions for either::Either<L, R> {}
@@ -427,8 +457,8 @@ impl IOptions for PULPIOptions {
 #[derive(Copy, Clone, Debug)]
 pub struct Plug {
     encoder_mode_width: u8,
-    decode_ioptions: fn(&mut Decoder<Self>) -> Result<Box<dyn DebugIOptions>, Error>,
-    decode_doptions: fn(&mut Decoder<Self>) -> Result<Box<dyn DebugDOptions>, Error>,
+    decode_ioptions: fn(&mut Decoder<Self>) -> Result<Arc<dyn DebugIOptions>, Error>,
+    decode_doptions: fn(&mut Decoder<Self>) -> Result<Arc<dyn DebugDOptions>, Error>,
 }
 
 #[cfg(feature = "alloc")]
@@ -440,20 +470,20 @@ impl Plug {
         U::IOptions: fmt::Debug,
         U::DOptions: fmt::Debug,
     {
-        fn decode_ioptions<U>(decoder: &mut Decoder<Plug>) -> Result<Box<dyn DebugIOptions>, Error>
+        fn decode_ioptions<U>(decoder: &mut Decoder<Plug>) -> Result<Arc<dyn DebugIOptions>, Error>
         where
             U: Unit<Plug>,
             U::IOptions: fmt::Debug,
         {
-            U::decode_ioptions(decoder).map(|r| -> Box<dyn DebugIOptions> { Box::new(r) })
+            U::decode_ioptions(decoder).map(|r| -> Arc<dyn DebugIOptions> { Arc::new(r) })
         }
 
-        fn decode_doptions<U>(decoder: &mut Decoder<Plug>) -> Result<Box<dyn DebugDOptions>, Error>
+        fn decode_doptions<U>(decoder: &mut Decoder<Plug>) -> Result<Arc<dyn DebugDOptions>, Error>
         where
             U: Unit<Plug>,
             U::DOptions: fmt::Debug,
         {
-            U::decode_doptions(decoder).map(|r| -> Box<dyn DebugDOptions> { Box::new(r) })
+            U::decode_doptions(decoder).map(|r| -> Arc<dyn DebugDOptions> { Arc::new(r) })
         }
 
         Self {
@@ -473,8 +503,8 @@ impl Default for Plug {
 
 #[cfg(feature = "alloc")]
 impl Unit for Plug {
-    type IOptions = Box<dyn DebugIOptions>;
-    type DOptions = Box<dyn DebugDOptions>;
+    type IOptions = Arc<dyn DebugIOptions>;
+    type DOptions = Arc<dyn DebugDOptions>;
 
     fn encoder_mode_width(&self) -> u8 {
         self.encoder_mode_width

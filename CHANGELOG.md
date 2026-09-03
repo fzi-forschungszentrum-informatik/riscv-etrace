@@ -5,6 +5,16 @@ is based on https://keepachangelog.com/en/1.1.0/.
 
 ## Unreleased
 
+### Added
+
+- `decoder::unit::IOptions` impl for `Arc<decoder::unit::IOptions>`.
+- `decoder::unit::DOptions` impl for `Arc<decoder::unit::DOptions>`.
+
+### Changed
+
+- Both the `IOptions` and `DOptions` of `packet::unit::Plug` are now `Arc`s
+  instead of `Box`es.
+
 ## 0.10.0 - 2026-06-03
 
 ### Added
