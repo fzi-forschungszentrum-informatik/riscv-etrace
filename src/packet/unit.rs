@@ -794,6 +794,9 @@ pub const PLUGS: &[PlugsEntry<'static>] = &[
         "Reference flow's original encoder model",
         || Plug::new(&Reference),
     ),
+    PlugsEntry::new("standard", "Standard support packet format", || {
+        Plug::new(&Standard)
+    }),
     PlugsEntry::new("pulp", "PULP plattform's rv_tracer", || Plug::new(&PULP)),
 ];
 
