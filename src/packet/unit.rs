@@ -551,6 +551,45 @@ impl IOptions for StandardIOptions {
     }
 }
 
+/// [`DOptions`] for the [`Standard`] [`Unit`]
+#[derive(Copy, Clone, Default, Debug, PartialEq)]
+pub struct StandardDOptions {
+    pub mmacas_ext: bool,
+    pub no_address: bool,
+    pub no_data: bool,
+    pub full_address: bool,
+    pub full_data: bool,
+}
+
+impl<U> Decode<'_, U> for StandardDOptions {
+    fn decode(decoder: &mut Decoder<U>) -> Result<Self, Error> {
+        let mmacas_ext = decoder.read_bit()?;
+        let no_address = decoder.read_bit()?;
+        let no_data = decoder.read_bit()?;
+        let full_address = decoder.read_bit()?;
+        let full_data = decoder.read_bit()?;
+        Ok(Self {
+            mmacas_ext,
+            no_address,
+            no_data,
+            full_address,
+            full_data,
+        })
+    }
+}
+
+impl<U> Encode<'_, U> for StandardDOptions {
+    fn encode(&self, encoder: &mut Encoder<U>) -> Result<(), Error> {
+        encoder.write_bit(self.mmacas_ext)?;
+        encoder.write_bit(self.no_address)?;
+        encoder.write_bit(self.no_data)?;
+        encoder.write_bit(self.full_address)?;
+        encoder.write_bit(self.full_data)
+    }
+}
+
+impl DOptions for StandardDOptions {}
+
 /// PULP trace [`Unit`]
 ///
 /// Supports the [PULP rv tracer](https://github.com/pulp-platform/rv_tracer)
