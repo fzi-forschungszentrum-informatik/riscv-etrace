@@ -423,6 +423,30 @@ impl<U> Encode<'_, U> for ReferenceDOptions {
 
 impl DOptions for ReferenceDOptions {}
 
+/// Standard trace [`Unit`]
+///
+/// Unit compatible with the standard support packet defined in chapter 13 of
+/// the specification (version 2.1.0).
+#[derive(Copy, Clone, Debug, Default, PartialEq)]
+pub struct Standard;
+
+impl<U> Unit<U> for Standard {
+    type IOptions = StandardIOptions;
+    type DOptions = StandardDOptions;
+
+    fn encoder_mode_width(&self) -> u8 {
+        2
+    }
+
+    fn decode_ioptions(decoder: &mut Decoder<U>) -> Result<Self::IOptions, Error> {
+        Decode::decode(decoder)
+    }
+
+    fn decode_doptions(decoder: &mut Decoder<U>) -> Result<Self::DOptions, Error> {
+        Decode::decode(decoder)
+    }
+}
+
 /// [`IOptions`] for the [`Standard`] [`Unit`]
 #[derive(Copy, Clone, Default, Debug, PartialEq)]
 pub struct StandardIOptions {
