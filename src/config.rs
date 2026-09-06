@@ -190,3 +190,29 @@ impl fmt::Display for Version {
         }
     }
 }
+
+/// Version of the implicit return feature
+///
+/// Multiple versions/variants of the implicit return feature exist.
+#[derive(Copy, Clone, Default, Debug, PartialEq, Eq)]
+pub enum IRetVersion {
+    /// Feature as defined in the original specification
+    ///
+    /// This version is known to be broken by specification.
+    #[default]
+    Legacy,
+    /// Implicit return extension
+    ///
+    /// The feature is implemented as defined by chapter 15 of version 2.0.5 of
+    /// the specification.
+    Extension,
+}
+
+impl fmt::Display for IRetVersion {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Legacy => write!(f, "legacy"),
+            Self::Extension => write!(f, "extension"),
+        }
+    }
+}
