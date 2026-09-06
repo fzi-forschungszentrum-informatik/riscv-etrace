@@ -18,7 +18,7 @@ use super::encoder::{Encode, Encoder};
 use super::error::Error;
 use super::width::Widths;
 
-use config::AddressMode;
+use config::{AddressMode, IRetVersion};
 
 /// Specifics about a trace unit implementation
 pub trait Unit<U = Self> {
@@ -78,6 +78,14 @@ pub trait IOptions: Send + Sync {
         None
     }
 
+    /// Retrieve the version of the implicit return feature
+    ///
+    /// Returns `Some` `IRetVersion` if the encoder signals a specific version,
+    /// regardless of whether the feature is active or not.
+    fn implicit_return_version(&self) -> Option<IRetVersion> {
+        None
+    }
+
     /// Retrieve the maximum depth for the implicit return feature
     ///
     /// Returns `Some(d)` if the encoder signals a (new) maximum return stack
@@ -134,6 +142,9 @@ pub trait IOptions: Send + Sync {
         if let Some(returns) = self.implicit_return() {
             features.implicit_returns = returns;
         }
+        if let Some(version) = self.implicit_return_version() {
+            features.implicit_return_version = version;
+        }
 
         Ok(())
     }
@@ -156,6 +167,10 @@ impl<T: IOptions + ?Sized> IOptions for Arc<T> {
 
     fn implicit_return(&self) -> Option<bool> {
         T::implicit_return(self.as_ref())
+    }
+
+    fn implicit_return_version(&self) -> Option<IRetVersion> {
+        T::implicit_return_version(self.as_ref())
     }
 
     fn implicit_return_depth(&self) -> Option<NonZeroU8> {
@@ -197,6 +212,10 @@ impl<T: IOptions + ?Sized> IOptions for alloc::boxed::Box<T> {
         T::implicit_return(self.as_ref())
     }
 
+    fn implicit_return_version(&self) -> Option<IRetVersion> {
+        T::implicit_return_version(self.as_ref())
+    }
+
     fn implicit_return_depth(&self) -> Option<NonZeroU8> {
         T::implicit_return_depth(self.as_ref())
     }
@@ -234,6 +253,10 @@ impl<L: IOptions, R: IOptions> IOptions for either::Either<L, R> {
 
     fn implicit_return(&self) -> Option<bool> {
         either::for_both!(self, o => o.implicit_return())
+    }
+
+    fn implicit_return_version(&self) -> Option<IRetVersion> {
+        either::for_both!(self, o => o.implicit_return_version())
     }
 
     fn implicit_return_depth(&self) -> Option<NonZeroU8> {
