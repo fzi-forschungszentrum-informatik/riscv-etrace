@@ -5,6 +5,9 @@
 #[cfg(feature = "serde")]
 mod serde_utils;
 
+#[cfg(test)]
+mod tests;
+
 use core::fmt;
 use core::num::NonZeroU8;
 
@@ -114,9 +117,76 @@ impl fmt::Display for AddressMode {
 }
 
 /// Trace protocol version
-#[derive(Copy, Clone, Default, Debug, PartialEq, Eq)]
+#[derive(Copy, Clone, Default, Debug, PartialEq, PartialOrd, Eq, Ord)]
 pub enum Version {
     V1,
     #[default]
-    V2,
+    V2_0,
+}
+
+impl Version {
+    /// Construct a version from a major and minor number
+    ///
+    /// Returns [`None`] for unrecognized versions.
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use riscv_etrace::config::Version;
+    ///
+    /// assert_eq!(Version::new(1, 0), Some(Version::V1));
+    /// assert_eq!(Version::new(2, 0), Some(Version::V2_0));
+    /// assert_eq!(Version::new(1, 3), None);
+    /// ```
+    pub fn new(major: u8, minor: u8) -> Option<Self> {
+        match (major, minor) {
+            (1, 0) => Some(Self::V1),
+            (2, 0) => Some(Self::V2_0),
+            _ => None,
+        }
+    }
+
+    /// Retrieve this version's major number
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use riscv_etrace::config::Version;
+    ///
+    /// assert_eq!(Version::V1.major().get(), 1);
+    /// assert_eq!(Version::V2_0.major().get(), 2);
+    /// ```
+    pub fn major(self) -> NonZeroU8 {
+        match self {
+            Self::V1 => NonZeroU8::new(1),
+            Self::V2_0 => NonZeroU8::new(2),
+        }
+        .expect("Invalid version")
+    }
+
+    /// Retrieve this version's minor number
+    ///
+    /// # Example
+    ///
+    /// ```
+    /// use riscv_etrace::config::Version;
+    ///
+    /// assert_eq!(Version::V1.minor(), 0);
+    /// assert_eq!(Version::V2_0.minor(), 0);
+    /// ```
+    pub fn minor(self) -> u8 {
+        match self {
+            Self::V1 => 0,
+            Self::V2_0 => 0,
+        }
+    }
+}
+
+impl fmt::Display for Version {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::V1 => write!(f, "1"),
+            Self::V2_0 => write!(f, "2.0"),
+        }
+    }
 }

@@ -12,11 +12,18 @@ is based on https://keepachangelog.com/en/1.1.0/.
 - A fn `packet::payload::InstructionTrace::as_sync` and a fn
   `packet::payload::Payload::as_sync` for viewing payloads as
   `packet::sync::Synchronization`.
+- `PartialOrd`, `Ord` and `Display` impls for `config::Version`.
+- A fn `config::Version::new` for creating a `config::Version` from major and
+  minor numbers.
+- A fn `config::Version::major` for retrieving the major number and a fn
+  `config::Version::minor` for retrieving the minor number of a
+  `config::Version`.
 
 ### Changed
 
 - Both the `IOptions` and `DOptions` of `packet::unit::Plug` are now `Arc`s
   instead of `Box`es.
+- The version `config::Version::V2` was renamed to `config::Version::V2_0`.
 
 ## 0.10.0 - 2026-06-03
 
