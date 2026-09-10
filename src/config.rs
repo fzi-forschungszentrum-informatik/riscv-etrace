@@ -88,6 +88,22 @@ pub struct Features {
     /// on the assumption that the traces program is well-behaved and follows
     /// the common risc-v calling conventions.
     pub implicit_returns: bool,
+    /// Version of the implicit return feature
+    ///
+    /// Selects the version of the implicit return feature enabled by
+    /// [`implicit_returns`][Self::implicit_returns].
+    pub implicit_return_version: IRetVersion,
+}
+
+impl Features {
+    /// Retrieve the active implicit return feature version
+    ///
+    /// Returns the selected version of the implicit return feature if it is
+    /// active, `None` otherwise.
+    pub fn implicit_returns(&self) -> Option<IRetVersion> {
+        self.implicit_returns
+            .then_some(self.implicit_return_version)
+    }
 }
 
 /// Address mode
