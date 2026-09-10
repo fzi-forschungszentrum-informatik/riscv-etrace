@@ -47,16 +47,25 @@ pub struct StaticStack<const N: usize> {
     base: usize,
 }
 
+impl<const N: usize> Default for StaticStack<N> {
+    fn default() -> Self {
+        Self {
+            data: [0; N],
+            max_depth: 0,
+            depth: 0,
+            base: 0,
+        }
+    }
+}
+
 impl<const N: usize> ReturnStack for StaticStack<N> {
     fn new(max_depth: usize) -> Option<Self> {
         if max_depth > N {
             None
         } else {
             Some(Self {
-                data: [0; N],
                 max_depth,
-                depth: 0,
-                base: 0,
+                ..Default::default()
             })
         }
     }
