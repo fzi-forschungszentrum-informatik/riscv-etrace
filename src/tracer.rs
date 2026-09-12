@@ -540,6 +540,22 @@ impl<B> Builder<B> {
         }
     }
 
+    /// Build a [`Tracer`] with the given [`Features`]
+    ///
+    /// # Note
+    ///
+    /// Some other associated fns, including [`with_params`][Self::with_params]
+    /// and [`with_implicit_return`][Self::with_implicit_return] also affect
+    /// feature configuration. Calling this fn may override those changes.
+    pub fn with_features(self, features: Features) -> Self {
+        Self { features, ..self }
+    }
+
+    /// Retrieve the [`Features`] this builder is configured for
+    pub fn features(&self) -> Features {
+        self.features
+    }
+
     /// Build a [`Tracer`] with implicit return enabled or disabled
     ///
     /// New builders are configured for no implicit return. The option in a

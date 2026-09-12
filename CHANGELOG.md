@@ -35,6 +35,9 @@ is based on https://keepachangelog.com/en/1.1.0/.
   (implicit) function returns.
 - Fns `payload::InstructionTrace::implicit_return` and
   `ext::Extension::implicit_return`.
+- Fns `tracer::Builder::with_features` and `tracer::Builder::features` for
+  explicitly setting and retrieving configured `config::Features` for
+  `tracer::Tracer`s respectively.
 
 ### Changed
 
