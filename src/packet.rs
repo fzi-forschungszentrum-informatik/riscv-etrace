@@ -17,7 +17,7 @@ pub mod sync;
 pub mod truncate;
 pub mod unit;
 mod util;
-mod width;
+pub mod width;
 
 #[cfg(test)]
 mod tests;
