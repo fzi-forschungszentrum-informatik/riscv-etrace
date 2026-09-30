@@ -25,6 +25,10 @@ is based on https://keepachangelog.com/en/1.1.0/.
   instead of `Box`es.
 - The version `config::Version::V2` was renamed to `config::Version::V2_0`.
 
+### Removed
+
+- The type `types::stack::VecStack` was removed.
+
 ## 0.10.0 - 2026-06-03
 
 ### Added
