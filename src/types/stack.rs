@@ -25,6 +25,9 @@ pub trait ReturnStack: Sized {
     /// Retrieve and remove the topmost return address
     fn pop(&mut self) -> Option<u64>;
 
+    /// Clear the stack, removing all entries
+    fn clear(&mut self);
+
     /// Get the current stack depth
     fn depth(&self) -> usize;
 
@@ -80,6 +83,10 @@ impl<const N: usize> ReturnStack for StaticStack<N> {
         Some(self.data[(self.base + depth) % N])
     }
 
+    fn clear(&mut self) {
+        self.depth = 0;
+    }
+
     fn depth(&self) -> usize {
         self.depth
     }
@@ -105,6 +112,8 @@ impl ReturnStack for NoStack {
     fn pop(&mut self) -> Option<u64> {
         None
     }
+
+    fn clear(&mut self) {}
 
     fn depth(&self) -> usize {
         0
@@ -152,6 +161,10 @@ impl ReturnStack for BoxStack {
         let depth = self.depth.checked_sub(1)?;
         self.depth = depth;
         Some(self.data[(self.base + depth) % self.data.len()])
+    }
+
+    fn clear(&mut self) {
+        self.depth = 0;
     }
 
     fn depth(&self) -> usize {
