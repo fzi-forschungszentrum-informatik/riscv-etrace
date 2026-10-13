@@ -446,6 +446,7 @@ impl<S: ReturnStack, B: Binary<I>, I: Info> Initializer<'_, S, B, I> {
         self.state.insn = insn;
         self.state.last_pc = address;
         self.state.last_insn = Info::ignored();
+        self.state.return_stack.clear();
 
         Ok(())
     }
