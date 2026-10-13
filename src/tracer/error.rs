@@ -71,3 +71,9 @@ impl<I> fmt::Display for Error<I> {
         }
     }
 }
+
+impl<I> From<stack::AllocationError> for Error<I> {
+    fn from(err: stack::AllocationError) -> Self {
+        Self::CannotAllocateIrStack(err)
+    }
+}
