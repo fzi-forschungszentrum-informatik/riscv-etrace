@@ -30,6 +30,13 @@ pub trait ReturnStack: Sized {
     /// Clear the stack, removing all entries
     fn clear(&mut self);
 
+    /// Reset the stack, allocating entries for the given maximum depth
+    ///
+    /// Returns an error and leaves the stack unchanged if the requested entries
+    /// could not be allocated. Otherwise, [`max_depth`][Self::max_depth] will
+    /// return the value passed to this fn after the call.
+    fn reset(&mut self, max_depth: usize) -> Result<(), AllocationError>;
+
     /// Get the current stack depth
     fn depth(&self) -> usize;
 
@@ -98,6 +105,16 @@ impl<const N: usize> ReturnStack for StaticStack<N> {
         self.depth = 0;
     }
 
+    fn reset(&mut self, max_depth: usize) -> Result<(), AllocationError> {
+        if max_depth <= N {
+            self.max_depth = max_depth;
+            self.depth = 0;
+            Ok(())
+        } else {
+            Err(AllocationError)
+        }
+    }
+
     fn depth(&self) -> usize {
         self.depth
     }
@@ -126,6 +143,10 @@ impl ReturnStack for NoStack {
     }
 
     fn clear(&mut self) {}
+
+    fn reset(&mut self, max_depth: usize) -> Result<(), AllocationError> {
+        (max_depth == 0).then_some(()).ok_or(AllocationError)
+    }
 
     fn depth(&self) -> usize {
         0
@@ -177,6 +198,16 @@ impl ReturnStack for BoxStack {
 
     fn clear(&mut self) {
         self.depth = 0;
+    }
+
+    fn reset(&mut self, max_depth: usize) -> Result<(), AllocationError> {
+        if self.max_depth() != max_depth {
+            self.data = alloc::vec![0u64; max_depth].into_boxed_slice();
+            self.base = 0;
+        }
+
+        self.depth = 0;
+        Ok(())
     }
 
     fn depth(&self) -> usize {
