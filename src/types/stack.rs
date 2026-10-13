@@ -134,7 +134,7 @@ impl ReturnStack for NoStack {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Default, Debug)]
 #[cfg(feature = "alloc")]
 pub struct BoxStack {
     data: Box<[u64]>,
