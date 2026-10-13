@@ -307,10 +307,7 @@ impl<S: ReturnStack, I: Info + Clone> State<S, I> {
     /// This roughly corresponds to a combination of `is_implicit_return` and
     /// `pop_return_stack` of the reference implementation.
     fn implicit_return_address(&mut self, insn: &I) -> Option<u64> {
-        if self.features.implicit_returns
-            && insn.is_return()
-            && self.stack_depth != Some(self.return_stack.depth())
-        {
+        if insn.is_return() {
             self.return_stack.pop()
         } else {
             None
