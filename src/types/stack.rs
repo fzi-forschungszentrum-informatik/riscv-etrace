@@ -11,13 +11,6 @@ use alloc::boxed::Box;
 ///
 /// A stack of return addresses with a predefined maximal depth.
 pub trait ReturnStack: Sized {
-    /// Create a new return stack with the given maximum depth
-    ///
-    /// Returns [`None`] if `max_depth` is greater than the value supported by
-    /// the implementaiton, or if the stack could not be created due to some
-    /// other reason.
-    fn new(max_depth: usize) -> Option<Self>;
-
     /// Push a new return address on the stack
     ///
     /// If the maximal depth is reached, the bottom address will be evicted from
@@ -68,17 +61,6 @@ impl<const N: usize> Default for StaticStack<N> {
 }
 
 impl<const N: usize> ReturnStack for StaticStack<N> {
-    fn new(max_depth: usize) -> Option<Self> {
-        if max_depth > N {
-            None
-        } else {
-            Some(Self {
-                max_depth,
-                ..Default::default()
-            })
-        }
-    }
-
     fn push(&mut self, addr: u64) {
         let depth = self.depth;
         self.data[(self.base + depth) % N] = addr;
@@ -132,10 +114,6 @@ impl<const N: usize> ReturnStack for StaticStack<N> {
 pub struct NoStack;
 
 impl ReturnStack for NoStack {
-    fn new(max_depth: usize) -> Option<Self> {
-        (max_depth == 0).then_some(Self)
-    }
-
     fn push(&mut self, _: u64) {}
 
     fn pop(&mut self) -> Option<u64> {
@@ -167,17 +145,6 @@ pub struct BoxStack {
 
 #[cfg(feature = "alloc")]
 impl ReturnStack for BoxStack {
-    fn new(max_depth: usize) -> Option<Self> {
-        if max_depth == 0 {
-            return None;
-        }
-        Some(Self {
-            data: alloc::vec![0u64; max_depth].into_boxed_slice(),
-            depth: 0,
-            base: 0,
-        })
-    }
-
     fn push(&mut self, addr: u64) {
         let max_len = self.data.len();
         let index = (self.depth + self.base) % max_len;
