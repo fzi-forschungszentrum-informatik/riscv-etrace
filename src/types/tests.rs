@@ -9,7 +9,8 @@ macro_rules! underflow_test {
     ($n:ident, $stack_type:ty) => {
         #[test]
         fn $n() {
-            let mut s = <$stack_type>::new(2).unwrap();
+            let mut s: $stack_type = Default::default();
+            s.reset(2).expect("Could not reset stack");
             assert_eq!(s.pop(), None);
             assert_eq!(s.depth(), 0);
 
@@ -24,7 +25,8 @@ macro_rules! return_stack_implementation {
     ($n:ident, $stack_type:ty) => {
         #[test]
         fn $n() {
-            let mut s = <$stack_type>::new(3).unwrap();
+            let mut s: $stack_type = Default::default();
+            s.reset(3).expect("Could not reset stack");
             s.push(1);
             s.push(2);
             s.push(3);
@@ -53,7 +55,8 @@ mod box_stack_test {
     underflow_test!(boxstack_stack_under, BoxStack);
     #[test]
     fn test_box_return_stack() {
-        let mut box_stack = BoxStack::new(3).unwrap();
+        let mut box_stack = BoxStack::default();
+        box_stack.reset(3).expect("Could not reset stack");
         assert!(box_stack.pop().is_none(), "Expected box to be empty");
         box_stack.push(10);
         box_stack.push(555);
@@ -71,13 +74,12 @@ mod box_stack_test {
 
     #[test]
     fn test_boxstack_zero_size() {
-        let box_stack = BoxStack::new(0);
-        assert!(box_stack.is_none());
+        BoxStack::default();
     }
 }
 
 #[test]
 fn none_return_static() {
-    let s = StaticStack::<2>::new(3);
-    assert!(s.is_none());
+    let mut s = StaticStack::<2>::default();
+    assert!(s.reset(3).is_err());
 }
