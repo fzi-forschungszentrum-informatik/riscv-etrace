@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: Apache-2.0
 //! Return stack utiltities for infering function returns
 
+use core::fmt;
+
 #[cfg(feature = "alloc")]
 use alloc::boxed::Box;
 
@@ -183,5 +185,17 @@ impl ReturnStack for BoxStack {
 
     fn max_depth(&self) -> usize {
         self.data.len()
+    }
+}
+
+/// Error type intended for [`ReturnStack`] allocation failures
+#[derive(Copy, Clone, Default, Debug, PartialEq, Eq)]
+pub struct AllocationError;
+
+impl core::error::Error for AllocationError {}
+
+impl fmt::Display for AllocationError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "Could not allocate stack for required depth")
     }
 }
