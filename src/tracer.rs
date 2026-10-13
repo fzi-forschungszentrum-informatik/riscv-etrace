@@ -572,7 +572,7 @@ impl<B> Builder<B> {
     {
         let state = state::State::new(
             S::new(self.max_stack_depth)
-                .ok_or(Error::CannotConstructIrStack(self.max_stack_depth))?,
+                .ok_or(Error::CannotAllocateIrStack(stack::AllocationError))?,
             self.address_width,
             self.features,
         );
