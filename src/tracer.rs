@@ -567,17 +567,25 @@ impl<B> Builder<B> {
     pub fn build<S, I>(self) -> Result<Tracer<B, S, I>, Error<B::Error>>
     where
         B: Binary<I>,
+        S: ReturnStack + Default,
+        I: Info + Clone,
+    {
+        self.with_stack(Default::default())
+    }
+
+    /// Build the [`Tracer`] with a given [`ReturnStack`] instance
+    ///
+    /// The provided [`ReturnStack`] is reset to accomodate for the required
+    /// maximum depth.
+    pub fn with_stack<S, I>(self, mut stack: S) -> Result<Tracer<B, S, I>, Error<B::Error>>
+    where
+        B: Binary<I>,
         S: ReturnStack,
         I: Info + Clone,
     {
-        let state = state::State::new(
-            S::new(self.max_stack_depth)
-                .ok_or(Error::CannotAllocateIrStack(stack::AllocationError))?,
-            self.address_width,
-            self.features,
-        );
+        stack.reset(self.max_stack_depth)?;
         Ok(Tracer {
-            state,
+            state: state::State::new(stack, self.address_width, self.features),
             iter_state: Default::default(),
             previous: Default::default(),
             binary: self.binary,
