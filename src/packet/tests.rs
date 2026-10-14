@@ -26,7 +26,7 @@ bitstream_test!(
     ext::JumpTargetIndex {
         index: 768,
         branch_map: branch::Map::new(31, 10),
-        irdepth: None
+        iret: None
     },
     params { cache_size_p: 10 }
 );
@@ -36,7 +36,7 @@ bitstream_test!(
     ext::JumpTargetIndex {
         index: 1023,
         branch_map: Default::default(),
-        irdepth: None
+        iret: None
     },
     params { cache_size_p: 10 }
 );
