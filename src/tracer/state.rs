@@ -47,9 +47,6 @@ pub struct State<S: ReturnStack, I: Info> {
     /// Stack of (regular) call return addresses
     return_stack: S,
 
-    /// Stack depth communicated by the current packet
-    stack_depth: Option<usize>,
-
     /// Width of the address bus
     address_width: NonZeroU8,
 
@@ -71,7 +68,6 @@ impl<S: ReturnStack, I: Info + Clone> State<S, I> {
             inferred_address: Default::default(),
             privilege: Default::default(),
             return_stack,
-            stack_depth: Default::default(),
             address_width,
             features,
         }
