@@ -17,7 +17,7 @@ trace_test!(
             address: 0x32-0x1c,
             notify: false,
             updiscon: false,
-            irdepth: None,
+            iret: None,
         }),
     } => {
         (0x80000020, Kind::new_bltu(5, 11, 0x26 - 0x20)),
@@ -44,7 +44,7 @@ trace_test!(
             address: 0x8a-0x32,
             notify: false,
             updiscon: false,
-            irdepth: None,
+            iret: None,
         }),
     } => {
         (0x80000034, COMPRESSED),
@@ -76,7 +76,7 @@ trace_test!(
             address: 0x8a-0x1c,
             notify: false,
             updiscon: false,
-            irdepth: None,
+            iret: None,
         }),
     } => {
         (0x80000020, Kind::new_bltu(5, 11, 0x26 - 0x20)),
@@ -125,7 +125,7 @@ trace_test!(
             address: 0x8a-0x1c,
             notify: true,
             updiscon: false,
-            irdepth: None,
+            iret: None,
         }),
     } => {
         (0x80000020, Kind::new_bltu(5, 11, 0x26 - 0x20)),
@@ -174,7 +174,7 @@ trace_test!(
             address: 0x5e-0x1c,
             notify: false,
             updiscon: true,
-            irdepth: Some(1),
+            iret: Some(1),
         }),
     } => {
         (0x80000020, Kind::new_bltu(5, 11, 0x26 - 0x20)),
@@ -217,7 +217,7 @@ trace_test!(
             address: 0x32-0x1c,
             notify: false,
             updiscon: false,
-            irdepth: Some(1),
+            iret: Some(1),
         }),
     } => {
         [
@@ -275,7 +275,7 @@ trace_test!(
             address: 0x2e-0x1c,
             notify: false,
             updiscon: false,
-            irdepth: Some(1),
+            iret: Some(1),
         }),
     } => {
         [

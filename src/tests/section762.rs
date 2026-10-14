@@ -27,7 +27,7 @@ trace_test!(
         address: 18,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000010, UNCOMPRESSED),
         (0x80000014, Kind::new_auipc(11, 0)),
@@ -39,7 +39,7 @@ trace_test!(
         address: 4,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000022, COMPRESSED),
         (0x80000024, UNCOMPRESSED),
@@ -65,7 +65,7 @@ trace_test!(
         address: 18,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000010, UNCOMPRESSED),
         (0x80000014, Kind::new_auipc(11, 0)),
@@ -101,7 +101,7 @@ trace_test!(
         address: 18,
         notify: false,
         updiscon: true,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000010, UNCOMPRESSED),
         (0x80000014, Kind::new_auipc(11, 0)),
@@ -142,7 +142,7 @@ trace_test!(
         address: 18,
         notify: false,
         updiscon: true,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000010, UNCOMPRESSED),
         (0x80000014, Kind::new_auipc(11, 0)),
@@ -176,7 +176,7 @@ trace_test!(
         address: 18,
         notify: false,
         updiscon: true,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000010, UNCOMPRESSED),
         (0x80000014, Kind::new_auipc(11, 0)),
@@ -211,7 +211,7 @@ trace_test!(
         address: 18,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000010, UNCOMPRESSED),
         (0x80000014, Kind::new_auipc(11, 0)),
@@ -243,7 +243,7 @@ trace_test!(
         address: 18,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000010, UNCOMPRESSED),
         (0x80000014, Kind::new_auipc(11, 0)),
@@ -270,7 +270,7 @@ trace_test!(
         address: 18,
         notify: true,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000010, UNCOMPRESSED),
         (0x80000014, Kind::new_auipc(11, 0)),
@@ -282,7 +282,7 @@ trace_test!(
         address: 0,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000022, COMPRESSED),
         (0x80000024, UNCOMPRESSED),
@@ -307,7 +307,7 @@ trace_test!(
         address: 18,
         notify: true,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000010, UNCOMPRESSED),
         (0x80000014, Kind::new_auipc(11, 0)),
@@ -333,7 +333,7 @@ trace_test!(
         address: 18,
         notify: true,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000010, UNCOMPRESSED),
         (0x80000014, Kind::new_auipc(11, 0)),

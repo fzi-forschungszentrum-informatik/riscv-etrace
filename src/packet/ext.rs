@@ -35,7 +35,7 @@ impl Extension {
     /// Retrieve the implicit return depth
     pub fn implicit_return_depth(&self) -> Option<usize> {
         match self {
-            Self::BranchCount(b) => b.kind.address_info().and_then(|a| a.irdepth),
+            Self::BranchCount(b) => b.kind.address_info().and_then(|a| a.iret).map(Into::into),
             Self::JumpTargetIndex(j) => j.irdepth,
         }
     }

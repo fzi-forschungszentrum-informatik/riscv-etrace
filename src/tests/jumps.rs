@@ -15,7 +15,7 @@ trace_test!(
         address: 0x0e,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000004, UNCOMPRESSED),
         (0x80000008, UNCOMPRESSED),
@@ -28,7 +28,7 @@ trace_test!(
         address: 0x12,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000012, Kind::new_jalr(1, 13, 0x12)),
         (0x80000020, COMPRESSED)
@@ -37,7 +37,7 @@ trace_test!(
         address: 0x16 - 0x20,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000022, Kind::new_c_jr(1)),
         (0x80000016, Kind::new_lui(13,0x80000000u32 as i32))
@@ -46,7 +46,7 @@ trace_test!(
         address: 0x20-0x16,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x8000001a, Kind::new_jalr(1, 13, 0x20)),
         (0x80000020, COMPRESSED)
@@ -55,7 +55,7 @@ trace_test!(
         address: 0x1e - 0x20,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000022, Kind::new_c_jr(1)),
         (0x8000001e, Kind::new_c_j(0, 0x6))
@@ -64,7 +64,7 @@ trace_test!(
         address: 0x24-0x1e,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000024, Kind::wfi)
     }
@@ -84,7 +84,7 @@ trace_test!(
         address: 0x0e,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000004, UNCOMPRESSED),
         (0x80000008, UNCOMPRESSED),
@@ -97,7 +97,7 @@ trace_test!(
         address: 0x16-0x0e,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000012, Kind::new_jalr(1, 13, 0x12)),
         (0x80000020, COMPRESSED),
@@ -108,7 +108,7 @@ trace_test!(
         address: 0x1e-0x16,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x8000001a, Kind::new_jalr(1, 13, 0x20)),
         (0x80000020, COMPRESSED),
@@ -119,7 +119,7 @@ trace_test!(
         address: 0x24-0x1e,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000024, Kind::wfi)
     }
@@ -141,7 +141,7 @@ trace_test!(
         address: 0x20,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000004, UNCOMPRESSED),
         (0x80000008, UNCOMPRESSED),
@@ -152,7 +152,7 @@ trace_test!(
         address: 0x20-0x20,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000022, Kind::new_c_jr(1)),
         (0x8000000e, Kind::new_auipc(13, 0)),
@@ -167,7 +167,7 @@ trace_test!(
         address: 0x24-0x20,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000022, Kind::new_c_jr(1)),
         (0x8000001e, Kind::new_c_j(0, 0x6)),

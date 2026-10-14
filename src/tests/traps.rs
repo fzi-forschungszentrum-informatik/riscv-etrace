@@ -25,7 +25,7 @@ trace_test!(
         address: 4,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000034, Kind::new_c_j(0, -4))
     }
@@ -53,7 +53,7 @@ trace_test!(
         address: 4,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000034, Kind::new_c_j(0, -4))
     }
@@ -85,7 +85,7 @@ trace_test!(
         address: 4,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000034, Kind::new_c_j(0, -4))
     }
@@ -117,7 +117,7 @@ trace_test!(
         address: 4,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000034, Kind::new_c_j(0, -4))
     }
@@ -148,7 +148,7 @@ trace_test!(
         address: 4,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000034, Kind::new_c_j(0, -4))
     }
@@ -186,7 +186,7 @@ trace_test!(
         address: 4,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000034, Kind::new_c_j(0, -4))
     }
@@ -224,7 +224,7 @@ trace_test!(
         address: 4,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000034, Kind::new_c_j(0, -4))
     }
@@ -262,7 +262,7 @@ trace_test!(
         address: 4,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000034, Kind::new_c_j(0, -4))
     }
@@ -299,7 +299,7 @@ trace_test!(
             address: 0x3a-0x10,
             notify: false,
             updiscon: false,
-            irdepth: None,
+            iret: None,
         }),
     } => {
         (0x80000012, COMPRESSED),
@@ -354,7 +354,7 @@ trace_test!(
             address: 0x48-0x10,
             notify: false,
             updiscon: false,
-            irdepth: None,
+            iret: None,
         }),
     } => {
         (0x80000012, COMPRESSED),
@@ -386,7 +386,7 @@ trace_test!(
         address: 0x44,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000004, UNCOMPRESSED),
         (0x80000008, UNCOMPRESSED),

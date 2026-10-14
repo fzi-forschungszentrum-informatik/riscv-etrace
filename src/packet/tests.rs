@@ -49,7 +49,7 @@ bitstream_test!(
             address: 0,
             notify: false,
             updiscon: false,
-            irdepth: None
+            iret: None
         }),
     },
     params { cache_size_p: 10 }
@@ -69,7 +69,7 @@ bitstream_test!(
         address: 4,
         notify: true,
         updiscon: false,
-        irdepth: None
+        iret: None
     },
     params {
         iaddress_width_p: 64.try_into().unwrap(),
@@ -83,7 +83,7 @@ bitstream_test!(
         address: 4,
         notify: false,
         updiscon: true,
-        irdepth: None
+        iret: None
     },
     params {
         iaddress_width_p: 64.try_into().unwrap(),
@@ -142,7 +142,7 @@ bitstream_test!(
 );
 /*
 Decoded packet: Packet { trace_type: 2, time_tag: None, hart: 0, payload: [250, 251], .. }
-Payload: InstructionTrace(Address(AddressInfo { address: 18446744073709551100, notify: false, updiscon: false, irdepth: None }))
+Payload: InstructionTrace(Address(AddressInfo { address: 18446744073709551100, notify: false, updiscon: false, iret: None }))
 */
 bitstream_test!(
     decode_instruction_trace_address_payload,
@@ -151,7 +151,7 @@ bitstream_test!(
         address: -0x204,
         notify: false,
         updiscon: false,
-        irdepth: None
+        iret: None
     }),
     params(&PARAMS_64)
 );

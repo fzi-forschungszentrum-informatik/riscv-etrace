@@ -153,8 +153,8 @@ impl<I, D> InstructionTrace<I, D> {
     /// Returns [`None`] otherwise.
     pub fn implicit_return_depth(&self) -> Option<usize> {
         match self {
-            Self::Address(a) => a.irdepth,
-            Self::Branch(b) => b.address.and_then(|a| a.irdepth),
+            Self::Address(a) => a.iret.map(Into::into),
+            Self::Branch(b) => b.address.and_then(|a| a.iret).map(Into::into),
             Self::Extension(e) => e.implicit_return_depth(),
             _ => None,
         }
@@ -340,8 +340,8 @@ pub struct AddressInfo {
     /// immediately by a format 3 packet).
     pub updiscon: bool,
 
-    /// Implicit return depth
-    pub irdepth: Option<usize>,
+    /// Implicit return information
+    pub iret: Option<u8>,
 }
 
 impl<U> Decode<'_, U> for AddressInfo {
@@ -349,12 +349,12 @@ impl<U> Decode<'_, U> for AddressInfo {
         let address = util::read_address(decoder)?;
         let notify = decoder.read_differential_bit()?;
         let updiscon = decoder.read_differential_bit()?;
-        let irdepth = util::read_implicit_return(decoder)?;
+        let iret = util::read_implicit_return(decoder)?.and_then(|d| d.try_into().ok());
         Ok(AddressInfo {
             address,
             notify,
             updiscon,
-            irdepth,
+            iret,
         })
     }
 }
@@ -364,7 +364,7 @@ impl<U> Encode<'_, U> for AddressInfo {
         util::write_address(encoder, self.address)?;
         encoder.write_differential_bit(self.notify)?;
         encoder.write_differential_bit(self.updiscon)?;
-        util::write_implicit_return(encoder, self.irdepth)
+        util::write_implicit_return(encoder, self.iret.map(Into::into))
     }
 }
 
@@ -382,8 +382,8 @@ impl fmt::Display for AddressInfo {
         if self.updiscon {
             write!(f, ", updiscon")?;
         }
-        if let Some(irdepth) = self.irdepth {
-            write!(f, ", irdepth: {irdepth}")?;
+        if let Some(iret) = self.iret {
+            write!(f, ", iret: {iret}")?;
         }
         Ok(())
     }

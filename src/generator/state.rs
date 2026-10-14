@@ -155,7 +155,7 @@ impl PayloadBuilder<'_> {
             address,
             notify: reason == Reason::Notify,
             updiscon: reason == Reason::Updiscon,
-            irdepth: None,
+            iret: None,
         };
 
         if self.state.branches.count() != 0 {
