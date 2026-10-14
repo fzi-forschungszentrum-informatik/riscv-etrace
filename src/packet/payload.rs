@@ -138,24 +138,19 @@ impl<I, D> InstructionTrace<I, D> {
         }
     }
 
-    /// Retrieve the implicit return depth
+    /// Retrieve the implicit return info
     ///
-    /// Returns the number of entries on the return address stack (i.e. the
-    /// entry number of the return that failed) or nested call count if the
-    /// instruction reported by the packet is either:
-    /// * following a return because its address differs from the predicted
-    ///   return address at the top of the implicit_return return address stack,
-    ///   or
-    /// * the last retired before an exception, interrupt, privilege change or
-    ///   resync because it is necessary to report the current address stack
-    ///   depth or nested call count.
+    /// Returns the implicit return info (`irets` or `irdepth` field) if any is
+    /// present in the payload. The exact semantics depend on the version of the
+    /// implicit return feature implemented. Refer to the specification for
+    /// details.
     ///
     /// Returns [`None`] otherwise.
-    pub fn implicit_return_depth(&self) -> Option<usize> {
+    pub fn implicit_return(&self) -> Option<u8> {
         match self {
-            Self::Address(a) => a.iret.map(Into::into),
-            Self::Branch(b) => b.address.and_then(|a| a.iret).map(Into::into),
-            Self::Extension(e) => e.implicit_return().map(Into::into),
+            Self::Address(a) => a.iret,
+            Self::Branch(b) => b.address.and_then(|a| a.iret),
+            Self::Extension(e) => e.implicit_return(),
             _ => None,
         }
     }
