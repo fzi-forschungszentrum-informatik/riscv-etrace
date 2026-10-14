@@ -64,16 +64,13 @@ pub fn read_implicit_return<U>(decoder: &mut Decoder<U>) -> Result<Option<u8>, E
     if report { Ok(depth) } else { Ok(None) }
 }
 
-/// Write the `irreport` and `irdepth` fields
+/// Write the `irreport` and `irets`/`irdepth` fields
 ///
-/// This fn reads the `irreport` and `irdepth` fields. The former is written
-/// differentially, and is `true` if `irdepth` is not `None`.
-pub fn write_implicit_return<U>(
-    encoder: &mut Encoder<U>,
-    irdepth: Option<usize>,
-) -> Result<(), Error> {
-    encoder.write_differential_bit(irdepth.is_some())?;
-    Option::zip(irdepth, encoder.widths().stack_depth)
+/// This fn writes the `irreport` and `irets`/`irdepth` fields. The former is
+/// written differentially, and is `true` if `irets`/`irdepth` is not `None`.
+pub fn write_implicit_return<U>(encoder: &mut Encoder<U>, iret: Option<u8>) -> Result<(), Error> {
+    encoder.write_differential_bit(iret.is_some())?;
+    Option::zip(iret, encoder.widths().stack_depth)
         .map(|(v, w)| encoder.write_bits(v, w.get()))
         .transpose()?;
     Ok(())

@@ -364,7 +364,7 @@ impl<U> Encode<'_, U> for AddressInfo {
         util::write_address(encoder, self.address)?;
         encoder.write_differential_bit(self.notify)?;
         encoder.write_differential_bit(self.updiscon)?;
-        util::write_implicit_return(encoder, self.iret.map(Into::into))
+        util::write_implicit_return(encoder, self.iret)
     }
 }
 

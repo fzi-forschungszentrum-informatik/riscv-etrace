@@ -197,7 +197,7 @@ impl<U> Encode<'_, U> for JumpTargetIndex {
         let count = util::BranchCount(self.branch_map.count());
         encoder.encode(&count)?;
         encoder.write_bits(self.branch_map.raw_map(), count.field_length())?;
-        util::write_implicit_return(encoder, self.iret.map(Into::into))
+        util::write_implicit_return(encoder, self.iret)
     }
 }
 
