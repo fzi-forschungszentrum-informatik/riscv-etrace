@@ -332,6 +332,11 @@ impl<S: ReturnStack, I: Info + Clone> State<S, I> {
     /// `pop_return_stack` of the reference implementation.
     fn implicit_return_address(&mut self, insn: &I) -> Option<u64> {
         if insn.is_return() {
+            if self.features().implicit_return_version == IRetVersion::Extension
+                && let StopCondition::Address { iret: Some(c), .. } = &mut self.stop_condition
+            {
+                *c = c.saturating_sub(1);
+            }
             self.return_stack.pop()
         } else {
             None
