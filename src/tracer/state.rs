@@ -438,11 +438,6 @@ impl<S: ReturnStack, B: Binary<I>, I: Info> Initializer<'_, S, B, I> {
         self.state.privilege = context.privilege;
     }
 
-    /// Set the stack depth
-    pub fn set_stack_depth(&mut self, depth: Option<usize>) {
-        self.state.stack_depth = depth;
-    }
-
     /// Get a mutable refetence to the [`State`]'s enabled [`Features`]
     pub fn get_features_mut(&mut self) -> &mut Features {
         &mut self.state.features
