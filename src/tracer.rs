@@ -186,6 +186,7 @@ impl<B: Binary<I>, S: ReturnStack, I: Info + Clone> Tracer<B, S, I> {
                 StopCondition::Address {
                     notify,
                     not_updiscon: !info.updiscon,
+                    iret: info.iret,
                 }
             } else {
                 StopCondition::LastBranch

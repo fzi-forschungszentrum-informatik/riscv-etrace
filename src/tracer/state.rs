@@ -147,6 +147,7 @@ impl<S: ReturnStack, I: Info + Clone> State<S, I> {
                 StopCondition::Address {
                     notify: false,
                     not_updiscon: true,
+                    ..
                 } if hit_address_and_branch
                     && !self.last_insn.is_uninferable_discon()
                     && self.stack_depth_matches() =>
@@ -483,7 +484,11 @@ pub enum StopCondition {
     /// Stop at the last branch recorded in the branch map (i.e. don't empty it)
     LastBranch,
     /// Stop when reaching a condition provided by an address packet
-    Address { notify: bool, not_updiscon: bool },
+    Address {
+        notify: bool,
+        not_updiscon: bool,
+        iret: Option<u8>,
+    },
     /// Stop at synchonization point (defined in sync packet)
     Sync { context: Context },
     /// The state is already fused and shall not be advanced
