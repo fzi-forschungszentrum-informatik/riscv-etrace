@@ -155,7 +155,7 @@ impl<I, D> InstructionTrace<I, D> {
         match self {
             Self::Address(a) => a.iret.map(Into::into),
             Self::Branch(b) => b.address.and_then(|a| a.iret).map(Into::into),
-            Self::Extension(e) => e.implicit_return_depth(),
+            Self::Extension(e) => e.implicit_return().map(Into::into),
             _ => None,
         }
     }

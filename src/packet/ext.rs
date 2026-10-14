@@ -32,11 +32,18 @@ impl Extension {
         }
     }
 
-    /// Retrieve the implicit return depth
-    pub fn implicit_return_depth(&self) -> Option<usize> {
+    /// Retrieve the implicit return info
+    ///
+    /// Returns the implicit return info (`irets` or `irdepth` field) if any is
+    /// present in the payload. The exact semantics depend on the version of the
+    /// implicit return feature implemented. Refer to the specification for
+    /// details.
+    ///
+    /// Returns [`None`] otherwise.
+    pub fn implicit_return(&self) -> Option<u8> {
         match self {
-            Self::BranchCount(b) => b.kind.address_info().and_then(|a| a.iret).map(Into::into),
-            Self::JumpTargetIndex(j) => j.iret.map(Into::into),
+            Self::BranchCount(b) => b.kind.address_info().and_then(|a| a.iret),
+            Self::JumpTargetIndex(j) => j.iret,
         }
     }
 }
