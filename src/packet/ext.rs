@@ -182,7 +182,7 @@ impl<U> Decode<'_, U> for JumpTargetIndex {
     fn decode(decoder: &mut Decoder<U>) -> Result<Self, Error> {
         let index = decoder.read_bits(decoder.widths().cache_index)?;
         let branch_map = util::BranchCount::decode(decoder)?.read_branch_map(decoder)?;
-        let iret = util::read_implicit_return(decoder)?.and_then(|d| d.try_into().ok());
+        let iret = util::read_implicit_return(decoder)?;
         Ok(JumpTargetIndex {
             index,
             branch_map,

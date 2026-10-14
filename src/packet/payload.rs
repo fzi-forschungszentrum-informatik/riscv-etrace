@@ -349,7 +349,7 @@ impl<U> Decode<'_, U> for AddressInfo {
         let address = util::read_address(decoder)?;
         let notify = decoder.read_differential_bit()?;
         let updiscon = decoder.read_differential_bit()?;
-        let iret = util::read_implicit_return(decoder)?.and_then(|d| d.try_into().ok());
+        let iret = util::read_implicit_return(decoder)?;
         Ok(AddressInfo {
             address,
             notify,

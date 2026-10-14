@@ -47,13 +47,13 @@ where
     encoder.write_bits(address >> lsb.into(), width)
 }
 
-/// Read the `irreport` and `irdepth` fields
+/// Read the `irreport` and `irets`/`irdepth` fields
 ///
-/// This fn reads the `irreport` and `irdepth` fields. The former is read
-/// differentially, and if the result is `true` this fn returns `irdepth`.
-/// Otherwise, `None` is returned.
-pub fn read_implicit_return<U>(decoder: &mut Decoder<U>) -> Result<Option<usize>, Error> {
-    // We intentionally read both the `irreport` and `irdepth` field
+/// This fn reads the `irreport` and `irets`/`irdepth` fields. The former is
+/// read differentially, and if the result is `true` this fn returns
+/// `irets`/`irdepth`. Otherwise, `None` is returned.
+pub fn read_implicit_return<U>(decoder: &mut Decoder<U>) -> Result<Option<u8>, Error> {
+    // We intentionally read both the `irreport` and `irets` field
     // unconditionally in order to keep the overall width read constant.
     let report = decoder.read_differential_bit()?;
     let depth = decoder
