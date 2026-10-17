@@ -5,7 +5,7 @@
 use core::num::NonZeroU8;
 
 use crate::binary::Binary;
-use crate::config::Features;
+use crate::config::{Features, IRetVersion};
 use crate::instruction::{self, Instruction};
 use crate::types::{Context, Privilege, branch};
 
@@ -147,19 +147,20 @@ impl<S: ReturnStack, I: Info + Clone> State<S, I> {
                 StopCondition::Address {
                     notify: false,
                     not_updiscon: true,
-                    ..
+                    iret,
                 } if hit_address_and_branch
                     && !self.last_insn.is_uninferable_discon()
-                    && self.stack_depth_matches() =>
+                    && iret.map(|i| self.iret_matches(i)) != Some(false) =>
                 {
                     self.inferred_address = Some(self.pc);
                     self.stop_condition = StopCondition::Fused;
                     None
                 }
-                StopCondition::Address { .. }
-                    if self.last_insn.is_return()
-                        && self.branch_map.count() == 0
-                        && self.stack_depth == Some(self.return_stack.depth()) =>
+                StopCondition::Address {
+                    iret: Some(iret), ..
+                } if self.last_insn.is_return()
+                    && self.branch_map.count() == 0
+                    && self.iret_matches(iret) =>
                 {
                     self.stop_condition = StopCondition::Fused;
                     return self
@@ -362,12 +363,13 @@ impl<S: ReturnStack, I: Info + Clone> State<S, I> {
 
     /// Determine whether the stack's depth matches the current packet's value
     ///
-    /// Returns `true` if [`stack_depth`][Self::stack_depth] either matches the
-    /// depth of [`return_stack`][Self::return_stack] or is [`None`].
-    fn stack_depth_matches(&self) -> bool {
-        self.stack_depth
-            .map(|d| d == self.return_stack.depth())
-            .unwrap_or(true)
+    /// Returns `true` if [`stack_depth`][Self::stack_depth] matches the depth
+    /// of [`return_stack`][Self::return_stack].
+    fn iret_matches(&self, iret: u8) -> bool {
+        match self.features().implicit_return_version {
+            IRetVersion::Legacy => self.return_stack.depth() == iret.into(),
+            IRetVersion::Extension => iret == 0,
+        }
     }
 }
 
