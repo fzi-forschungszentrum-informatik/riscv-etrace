@@ -1,6 +1,6 @@
 // Copyright (C) 2025 FZI Forschungszentrum Informatik
 // SPDX-License-Identifier: Apache-2.0
-//! Tests concerning behaviour around fn calls (and plain jumps)
+//! Tests concerning behaviour around different kinds of jumps
 
 use super::*;
 
