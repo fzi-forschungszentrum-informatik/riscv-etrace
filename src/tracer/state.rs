@@ -155,6 +155,16 @@ impl<S: ReturnStack, I: Info + Clone> State<S, I> {
                     self.stop_condition = StopCondition::Fused;
                     None
                 }
+                StopCondition::Address { .. }
+                    if self.last_insn.is_return()
+                        && self.branch_map.count() == 0
+                        && self.stack_depth == Some(self.return_stack.depth()) =>
+                {
+                    self.stop_condition = StopCondition::Fused;
+                    return self
+                        .update_insn(binary, self.address)
+                        .map(|i| Some((self.address, i, None)));
+                }
                 StopCondition::Sync { context } if hit_address_and_branch => {
                     self.privilege = context.privilege;
                     self.stop_condition = StopCondition::Fused;
