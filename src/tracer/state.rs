@@ -268,13 +268,25 @@ impl<S: ReturnStack, I: Info + Clone> State<S, I> {
         self.last_pc = self.pc;
         self.last_insn = self.insn.clone();
 
+        self.update_insn(binary, next_pc).map(|i| (next_pc, i, end))
+    }
+
+    /// Update the current (instruction) state
+    ///
+    /// Updates the current PC and [`Instruction`]. The latter is returned on
+    /// success. PC or instruction are not updated if an error occurs.
+    fn update_insn<B: Binary<I>>(
+        &mut self,
+        binary: &mut B,
+        address: u64,
+    ) -> Result<Instruction<I>, Error<B::Error>> {
         let insn = binary
-            .get_insn(next_pc)
-            .map_err(|e| Error::CannotGetInstruction(e, next_pc))?;
-        self.pc = next_pc;
+            .get_insn(address)
+            .map_err(|e| Error::CannotGetInstruction(e, address))?;
+        self.pc = address;
         self.insn = insn.clone();
 
-        Ok((next_pc, insn, end))
+        Ok(insn)
     }
 
     /// If the given instruction is an inferable jump, return its target
