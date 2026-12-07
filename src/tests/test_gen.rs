@@ -42,6 +42,14 @@ macro_rules! trace_test_helper {
     ($n:ident, $t:expr, $g:expr, $e:ident, implicit_return $r:ident $c:tt $i:tt) => {
         trace_test_helper!($n, $t.with_implicit_return($r), $g.with_implicit_return($r), $e, $c $i);
     };
+    ($n:ident, $t:expr, $g:expr, $e:ident, iret_version $v:ident $c:tt $i:tt) => {
+        trace_test_helper!(
+            $n,
+            $t.with_iret_version(config::IRetVersion::$v),
+            $g.with_iret_version(config::IRetVersion::$v),
+            $e, $c $i
+        );
+    };
     ($n:ident, $t:expr, $g:expr, $e:ident, encode $v:ident $c:tt $i:tt) => {
         trace_test_helper!($n, $t, $g, $v, $c $i);
     };
