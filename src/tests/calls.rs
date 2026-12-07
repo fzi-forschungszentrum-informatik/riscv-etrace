@@ -78,3 +78,18 @@ fn quicksort() -> [(u64, instruction::Instruction); 66] {
         (0x800000c6, Kind::new_c_jr(1).into()),
     ]
 }
+
+fn simple_recursion() -> [(u64, instruction::Instruction); 10] {
+    [
+        (0x8000001c, UNCOMPRESSED),
+        (0x80000020, Kind::new_bltu(5, 11, 0x34 - 0x20).into()),
+        (0x80000024, COMPRESSED),
+        (0x80000026, COMPRESSED),
+        (0x80000028, COMPRESSED),
+        (0x8000002a, Kind::new_jal(1, 0x1c - 0x2a).into()),
+        (0x8000002e, COMPRESSED),
+        (0x80000030, COMPRESSED),
+        (0x80000032, COMPRESSED),
+        (0x80000034, Kind::new_c_jr(1).into()),
+    ]
+}
