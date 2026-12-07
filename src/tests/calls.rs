@@ -450,6 +450,47 @@ trace_test!(
     }
 );
 
+trace_test!(
+    branchless_recursion_iret_ext,
+    simple_recursion(),
+    @implicit_return true
+    @iret_version Extension
+    @encode false
+    @params {
+        return_stack_size_p: 3
+    }
+    start_packet(0x8000001c) => {
+        (0x8000001c, Context::default()),
+        (0x8000001c, UNCOMPRESSED)
+    }
+    payload::Branch {
+        branch_map: branch::Map::new(4, 0x7),
+        address: Some(payload::AddressInfo {
+            address: 0x2e-0x1c,
+            notify: false,
+            updiscon: false,
+            iret: Some(2),
+        }),
+    } => {
+        [
+            (0x80000020, Kind::new_bltu(5, 11, 0x34 - 0x20)),
+            (0x80000024, COMPRESSED),
+            (0x80000026, COMPRESSED),
+            (0x80000028, COMPRESSED),
+            (0x8000002a, Kind::new_jal(1, 0x1c - 0x2a)),
+            (0x8000001c, UNCOMPRESSED);
+            3
+        ],
+        (0x80000020, Kind::new_bltu(5, 11, 0x34 - 0x20)),
+        (0x80000034, Kind::new_c_jr(1)),
+        (0x8000002e, COMPRESSED),
+        (0x80000030, COMPRESSED),
+        (0x80000032, COMPRESSED),
+        (0x80000034, Kind::new_c_jr(1)),
+        (0x8000002e, COMPRESSED)
+    }
+);
+
 fn quicksort() -> [(u64, instruction::Instruction); 66] {
     [
         // quicksort
