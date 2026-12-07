@@ -108,6 +108,56 @@ trace_test!(
 );
 
 trace_test!(
+    end_in_second_call_iret_ext,
+    quicksort(),
+    @implicit_return true
+    @iret_version Extension
+    @encode false
+    @params {
+        return_stack_size_p: 2
+    }
+    start_packet(0x8000001c) => {
+        (0x8000001c, Context::default()),
+        (0x8000001c, UNCOMPRESSED)
+    }
+    payload::Branch {
+        branch_map: branch::Map::new(3, 1 << 2),
+        address: Some(payload::AddressInfo {
+            address: 0x8a-0x1c,
+            notify: false,
+            updiscon: false,
+            iret: None,
+        }),
+    } => {
+        (0x80000020, Kind::new_bltu(5, 11, 0x26 - 0x20)),
+        (0x80000026, COMPRESSED),
+        (0x80000028, COMPRESSED),
+        (0x8000002a, COMPRESSED),
+        (0x8000002c, COMPRESSED),
+        (0x8000002e, Kind::new_jal(1, 0x42-0x2e)),
+        (0x80000042, COMPRESSED),
+        (0x80000044, COMPRESSED),
+        (0x80000046, COMPRESSED),
+        (0x80000048, COMPRESSED),
+        (0x8000004a, UNCOMPRESSED),
+        (0x8000004e, Kind::new_bgeu(9, 18, 0x7e-0x4e)),
+        (0x8000007e, COMPRESSED),
+        (0x80000080, COMPRESSED),
+        (0x80000082, COMPRESSED),
+        (0x80000084, Kind::new_c_jr(1)),
+        (0x80000032, COMPRESSED),
+        (0x80000034, COMPRESSED),
+        (0x80000036, Kind::new_jal(1, 0x1c-0x36)),
+        (0x8000001c, UNCOMPRESSED),
+        (0x80000020, Kind::new_bltu(5, 11, 0x26 - 0x20)),
+        (0x80000024, Kind::new_c_j(0, 0x86-0x24)),
+        (0x80000086, COMPRESSED),
+        (0x80000088, COMPRESSED),
+        (0x8000008a, COMPRESSED)
+    }
+);
+
+trace_test!(
     end_in_second_call_notify,
     quicksort(),
     @implicit_return true
