@@ -20,6 +20,16 @@ is based on https://keepachangelog.com/en/1.1.0/.
   `config::Version`.
 - A required trait fn `types::stack::ReturnStack::clear` for clearing (i.e.
   emptying) a stack.
+- A required trait fn `types::stack::ReturnStack::reset` for resetting a stack
+  with a new size.
+- `std::error::Error` type `types::stack::AllocationError` for allocation
+  failures during reset.
+- `From<types::stack::AllocationError>` impl for `tracer::error::Error`
+- `Default` impl for `types::stack::StaticStack`, `types::stack::NoStack`,
+  `types::stack::BoxStack`.
+- `Copy`, `Clone` and `Debug` impl for `types::stack::NoStack`.
+- A fn `tracer::Builder::with_stack` for building a `tracer::Tracer` with an
+  existing `types::stack::ReturnStack`.
 
 ### Changed
 
@@ -27,10 +37,18 @@ is based on https://keepachangelog.com/en/1.1.0/.
   instead of `Box`es.
 - The version `config::Version::V2` was renamed to `config::Version::V2_0`.
 - Impls of `types::stack::ReturnStack` now also require a fn `clear`.
+- `tracer::error::Error` gained a variant `CannotAllocateIrStack` and lost
+  the variant `CannotConstructIrStack`.
+- `tracer::Builder::build` now requires the `types::stack::ReturnStack` to also
+  impl `Default`.
 
 ### Removed
 
 - The type `types::stack::VecStack` was removed.
+- Enum variant `tracer::error::Error::CannotConstructIrStack`.
+- Required trait fn `types::stack::ReturnStack::new`. The preferred method for
+  constructing a `types::stack::ReturnStack` is via a `Default` impl, a depth is
+  set via `types::stack::ReturnStack::reset`.
 
 ### Fixed
 

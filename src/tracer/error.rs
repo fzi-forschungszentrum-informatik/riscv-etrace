@@ -4,7 +4,7 @@
 
 use core::fmt;
 
-use crate::types::branch;
+use crate::types::{branch, stack};
 
 /// Tracing specific errors
 #[derive(Debug, PartialEq, Eq)]
@@ -32,8 +32,8 @@ pub enum Error<I> {
     ///
     /// The tracer has exhausted all availible branch information.
     UnresolvableBranch,
-    /// The IR stack cannot be constructed for the given size
-    CannotConstructIrStack(usize),
+    /// Allocation for required maximum depth failed
+    CannotAllocateIrStack(stack::AllocationError),
     /// We could not fetch an `Instruction` from a given address
     CannotGetInstruction(I, u64),
 }
@@ -46,6 +46,7 @@ where
         match self {
             Self::CannotAddBranches(inner) => Some(inner),
             Self::CannotGetInstruction(inner, _) => Some(inner),
+            Self::CannotAllocateIrStack(inner) => Some(inner),
             _ => None,
         }
     }
@@ -61,12 +62,18 @@ impl<I> fmt::Display for Error<I> {
             Self::UnprocessedBranches(c) => write!(f, "{c} unprocessed branches"),
             Self::UnexpectedUninferableDiscon => write!(f, "unexpected uninferable discontinuity"),
             Self::UnresolvableBranch => write!(f, "unresolvable branch"),
-            Self::CannotConstructIrStack(size) => {
-                write!(f, "Cannot construct return stack of size {size}")
+            Self::CannotAllocateIrStack(_) => {
+                write!(f, "Cannot allocate required entries for return stack")
             }
             Self::CannotGetInstruction(_, addr) => {
                 write!(f, "Cannot get the instruction at {addr:#0x}")
             }
         }
+    }
+}
+
+impl<I> From<stack::AllocationError> for Error<I> {
+    fn from(err: stack::AllocationError) -> Self {
+        Self::CannotAllocateIrStack(err)
     }
 }
