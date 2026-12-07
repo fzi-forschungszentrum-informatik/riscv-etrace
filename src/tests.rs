@@ -4,6 +4,7 @@
 #[macro_use]
 mod test_gen;
 
+mod calls;
 mod chapter12;
 mod jumps;
 mod section762;

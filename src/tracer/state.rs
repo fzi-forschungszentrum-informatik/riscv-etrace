@@ -155,6 +155,16 @@ impl<S: ReturnStack, I: Info + Clone> State<S, I> {
                     self.stop_condition = StopCondition::Fused;
                     None
                 }
+                StopCondition::Address { .. }
+                    if self.last_insn.is_return()
+                        && self.branch_map.count() == 0
+                        && self.stack_depth == Some(self.return_stack.depth()) =>
+                {
+                    self.stop_condition = StopCondition::Fused;
+                    return self
+                        .update_insn(binary, self.address)
+                        .map(|i| Some((self.address, i, None)));
+                }
                 StopCondition::Sync { context } if hit_address_and_branch => {
                     self.privilege = context.privilege;
                     self.stop_condition = StopCondition::Fused;
@@ -268,13 +278,25 @@ impl<S: ReturnStack, I: Info + Clone> State<S, I> {
         self.last_pc = self.pc;
         self.last_insn = self.insn.clone();
 
+        self.update_insn(binary, next_pc).map(|i| (next_pc, i, end))
+    }
+
+    /// Update the current (instruction) state
+    ///
+    /// Updates the current PC and [`Instruction`]. The latter is returned on
+    /// success. PC or instruction are not updated if an error occurs.
+    fn update_insn<B: Binary<I>>(
+        &mut self,
+        binary: &mut B,
+        address: u64,
+    ) -> Result<Instruction<I>, Error<B::Error>> {
         let insn = binary
-            .get_insn(next_pc)
-            .map_err(|e| Error::CannotGetInstruction(e, next_pc))?;
-        self.pc = next_pc;
+            .get_insn(address)
+            .map_err(|e| Error::CannotGetInstruction(e, address))?;
+        self.pc = address;
         self.insn = insn.clone();
 
-        Ok((next_pc, insn, end))
+        Ok(insn)
     }
 
     /// If the given instruction is an inferable jump, return its target
@@ -307,10 +329,7 @@ impl<S: ReturnStack, I: Info + Clone> State<S, I> {
     /// This roughly corresponds to a combination of `is_implicit_return` and
     /// `pop_return_stack` of the reference implementation.
     fn implicit_return_address(&mut self, insn: &I) -> Option<u64> {
-        if self.features.implicit_returns
-            && insn.is_return()
-            && self.stack_depth != Some(self.return_stack.depth())
-        {
+        if insn.is_return() {
             self.return_stack.pop()
         } else {
             None
@@ -446,6 +465,7 @@ impl<S: ReturnStack, B: Binary<I>, I: Info> Initializer<'_, S, B, I> {
         self.state.insn = insn;
         self.state.last_pc = address;
         self.state.last_insn = Info::ignored();
+        self.state.return_stack.clear();
 
         Ok(())
     }

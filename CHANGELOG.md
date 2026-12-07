@@ -18,16 +18,25 @@ is based on https://keepachangelog.com/en/1.1.0/.
 - A fn `config::Version::major` for retrieving the major number and a fn
   `config::Version::minor` for retrieving the minor number of a
   `config::Version`.
+- A required trait fn `types::stack::ReturnStack::clear` for clearing (i.e.
+  emptying) a stack.
 
 ### Changed
 
 - Both the `IOptions` and `DOptions` of `packet::unit::Plug` are now `Arc`s
   instead of `Box`es.
 - The version `config::Version::V2` was renamed to `config::Version::V2_0`.
+- Impls of `types::stack::ReturnStack` now also require a fn `clear`.
 
 ### Removed
 
 - The type `types::stack::VecStack` was removed.
+
+### Fixed
+
+- The implementation of the (broken by spec) implicit return feature is now
+  (closer) aligned with the specification. Our implementation was previously
+  outright broken.
 
 ## 0.10.0 - 2026-06-03
 
