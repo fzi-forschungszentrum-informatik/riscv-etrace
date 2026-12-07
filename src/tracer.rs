@@ -547,6 +547,20 @@ impl<B> Builder<B> {
         }
     }
 
+    /// Build a [`Tracer`] for the given version of the implicit return feature
+    ///
+    /// Does not enable implicit returns. New builders are configured for the
+    /// legacy implicit return feature.
+    pub fn with_iret_version(self, version: config::IRetVersion) -> Self {
+        Self {
+            features: Features {
+                implicit_return_version: version,
+                ..self.features
+            },
+            ..self
+        }
+    }
+
     /// Build a [`Tracer`] for the given version of the tracing specification
     ///
     /// New builders are configured for [`Version::V2_0`]. This setting doesn't
