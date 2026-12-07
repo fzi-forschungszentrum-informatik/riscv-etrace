@@ -47,13 +47,13 @@ where
     encoder.write_bits(address >> lsb.into(), width)
 }
 
-/// Read the `irreport` and `irdepth` fields
+/// Read the `irreport` and `irets`/`irdepth` fields
 ///
-/// This fn reads the `irreport` and `irdepth` fields. The former is read
-/// differentially, and if the result is `true` this fn returns `irdepth`.
-/// Otherwise, `None` is returned.
-pub fn read_implicit_return<U>(decoder: &mut Decoder<U>) -> Result<Option<usize>, Error> {
-    // We intentionally read both the `irreport` and `irdepth` field
+/// This fn reads the `irreport` and `irets`/`irdepth` fields. The former is
+/// read differentially, and if the result is `true` this fn returns
+/// `irets`/`irdepth`. Otherwise, `None` is returned.
+pub fn read_implicit_return<U>(decoder: &mut Decoder<U>) -> Result<Option<u8>, Error> {
+    // We intentionally read both the `irreport` and `irets` field
     // unconditionally in order to keep the overall width read constant.
     let report = decoder.read_differential_bit()?;
     let depth = decoder
@@ -64,16 +64,13 @@ pub fn read_implicit_return<U>(decoder: &mut Decoder<U>) -> Result<Option<usize>
     if report { Ok(depth) } else { Ok(None) }
 }
 
-/// Write the `irreport` and `irdepth` fields
+/// Write the `irreport` and `irets`/`irdepth` fields
 ///
-/// This fn reads the `irreport` and `irdepth` fields. The former is written
-/// differentially, and is `true` if `irdepth` is not `None`.
-pub fn write_implicit_return<U>(
-    encoder: &mut Encoder<U>,
-    irdepth: Option<usize>,
-) -> Result<(), Error> {
-    encoder.write_differential_bit(irdepth.is_some())?;
-    Option::zip(irdepth, encoder.widths().stack_depth)
+/// This fn writes the `irreport` and `irets`/`irdepth` fields. The former is
+/// written differentially, and is `true` if `irets`/`irdepth` is not `None`.
+pub fn write_implicit_return<U>(encoder: &mut Encoder<U>, iret: Option<u8>) -> Result<(), Error> {
+    encoder.write_differential_bit(iret.is_some())?;
+    Option::zip(iret, encoder.widths().stack_depth)
         .map(|(v, w)| encoder.write_bits(v, w.get()))
         .transpose()?;
     Ok(())

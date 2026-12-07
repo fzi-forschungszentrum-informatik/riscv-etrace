@@ -33,7 +33,7 @@ trace_test!(
         address: 0x80001a88 - 0x80001a80,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80001a84, Kind::new_jal(1, -2316)),
         (0x80001178, COMPRESSED),
@@ -70,7 +70,7 @@ trace_test!(
             address: 0xab0,
             notify: false,
             updiscon: false,
-            irdepth: None,
+            iret: None,
         }),
     } => {
         (0x800010dc, Kind::new_bge(0, 10, 0x008)),
@@ -109,7 +109,7 @@ trace_test!(
             address: 0x148,
             notify: false,
             updiscon: false,
-            irdepth: None,
+            iret: None,
         }),
     } => {
         (0x80001112, COMPRESSED),
@@ -164,7 +164,7 @@ trace_test!(
             address: 0x1110 - 0x121c,
             notify: false,
             updiscon: false,
-            irdepth: None,
+            iret: None,
         }),
     } => {
         (0x8000121e, Kind::new_c_beqz(15, 0x02c)),

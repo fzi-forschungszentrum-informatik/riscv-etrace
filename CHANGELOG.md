@@ -30,6 +30,11 @@ is based on https://keepachangelog.com/en/1.1.0/.
 - `Copy`, `Clone` and `Debug` impl for `types::stack::NoStack`.
 - A fn `tracer::Builder::with_stack` for building a `tracer::Tracer` with an
   existing `types::stack::ReturnStack`.
+- Data members `packet::payload::AddressInfo::iret` and
+  `packet::ext::JumpTargetIndex::iret`, which carry information concerning
+  (implicit) function returns.
+- Fns `payload::InstructionTrace::implicit_return` and
+  `ext::Extension::implicit_return`.
 
 ### Changed
 
@@ -49,6 +54,12 @@ is based on https://keepachangelog.com/en/1.1.0/.
 - Required trait fn `types::stack::ReturnStack::new`. The preferred method for
   constructing a `types::stack::ReturnStack` is via a `Default` impl, a depth is
   set via `types::stack::ReturnStack::reset`.
+- Data members `packet::payload::AddressInfo::irdepth` and
+  `packet::ext::JumpTargetIndex::irdepth`. The stack depth is now carried in the
+  respective data member `iret`.
+- Fns `payload::InstructionTrace::implicit_return_depth` and
+  `ext::Extension::implicit_return_depth`. The information is now availible via the
+  respective associated fn `implicit_return`.
 
 ### Fixed
 

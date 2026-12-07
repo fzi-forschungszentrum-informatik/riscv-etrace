@@ -138,24 +138,19 @@ impl<I, D> InstructionTrace<I, D> {
         }
     }
 
-    /// Retrieve the implicit return depth
+    /// Retrieve the implicit return info
     ///
-    /// Returns the number of entries on the return address stack (i.e. the
-    /// entry number of the return that failed) or nested call count if the
-    /// instruction reported by the packet is either:
-    /// * following a return because its address differs from the predicted
-    ///   return address at the top of the implicit_return return address stack,
-    ///   or
-    /// * the last retired before an exception, interrupt, privilege change or
-    ///   resync because it is necessary to report the current address stack
-    ///   depth or nested call count.
+    /// Returns the implicit return info (`irets` or `irdepth` field) if any is
+    /// present in the payload. The exact semantics depend on the version of the
+    /// implicit return feature implemented. Refer to the specification for
+    /// details.
     ///
     /// Returns [`None`] otherwise.
-    pub fn implicit_return_depth(&self) -> Option<usize> {
+    pub fn implicit_return(&self) -> Option<u8> {
         match self {
-            Self::Address(a) => a.irdepth,
-            Self::Branch(b) => b.address.and_then(|a| a.irdepth),
-            Self::Extension(e) => e.implicit_return_depth(),
+            Self::Address(a) => a.iret,
+            Self::Branch(b) => b.address.and_then(|a| a.iret),
+            Self::Extension(e) => e.implicit_return(),
             _ => None,
         }
     }
@@ -340,8 +335,8 @@ pub struct AddressInfo {
     /// immediately by a format 3 packet).
     pub updiscon: bool,
 
-    /// Implicit return depth
-    pub irdepth: Option<usize>,
+    /// Implicit return information
+    pub iret: Option<u8>,
 }
 
 impl<U> Decode<'_, U> for AddressInfo {
@@ -349,12 +344,12 @@ impl<U> Decode<'_, U> for AddressInfo {
         let address = util::read_address(decoder)?;
         let notify = decoder.read_differential_bit()?;
         let updiscon = decoder.read_differential_bit()?;
-        let irdepth = util::read_implicit_return(decoder)?;
+        let iret = util::read_implicit_return(decoder)?;
         Ok(AddressInfo {
             address,
             notify,
             updiscon,
-            irdepth,
+            iret,
         })
     }
 }
@@ -364,7 +359,7 @@ impl<U> Encode<'_, U> for AddressInfo {
         util::write_address(encoder, self.address)?;
         encoder.write_differential_bit(self.notify)?;
         encoder.write_differential_bit(self.updiscon)?;
-        util::write_implicit_return(encoder, self.irdepth)
+        util::write_implicit_return(encoder, self.iret)
     }
 }
 
@@ -382,8 +377,8 @@ impl fmt::Display for AddressInfo {
         if self.updiscon {
             write!(f, ", updiscon")?;
         }
-        if let Some(irdepth) = self.irdepth {
-            write!(f, ", irdepth: {irdepth}")?;
+        if let Some(iret) = self.iret {
+            write!(f, ", iret: {iret}")?;
         }
         Ok(())
     }

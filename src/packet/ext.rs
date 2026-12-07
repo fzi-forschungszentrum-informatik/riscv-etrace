@@ -32,11 +32,18 @@ impl Extension {
         }
     }
 
-    /// Retrieve the implicit return depth
-    pub fn implicit_return_depth(&self) -> Option<usize> {
+    /// Retrieve the implicit return info
+    ///
+    /// Returns the implicit return info (`irets` or `irdepth` field) if any is
+    /// present in the payload. The exact semantics depend on the version of the
+    /// implicit return feature implemented. Refer to the specification for
+    /// details.
+    ///
+    /// Returns [`None`] otherwise.
+    pub fn implicit_return(&self) -> Option<u8> {
         match self {
-            Self::BranchCount(b) => b.kind.address_info().and_then(|a| a.irdepth),
-            Self::JumpTargetIndex(j) => j.irdepth,
+            Self::BranchCount(b) => b.kind.address_info().and_then(|a| a.iret),
+            Self::JumpTargetIndex(j) => j.iret,
         }
     }
 }
@@ -174,19 +181,19 @@ pub struct JumpTargetIndex {
     pub index: usize,
     pub branch_map: branch::Map,
 
-    /// Implicit return depth
-    pub irdepth: Option<usize>,
+    /// Implicit return information
+    pub iret: Option<u8>,
 }
 
 impl<U> Decode<'_, U> for JumpTargetIndex {
     fn decode(decoder: &mut Decoder<U>) -> Result<Self, Error> {
         let index = decoder.read_bits(decoder.widths().cache_index)?;
         let branch_map = util::BranchCount::decode(decoder)?.read_branch_map(decoder)?;
-        let irdepth = util::read_implicit_return(decoder)?;
+        let iret = util::read_implicit_return(decoder)?;
         Ok(JumpTargetIndex {
             index,
             branch_map,
-            irdepth,
+            iret,
         })
     }
 }
@@ -197,15 +204,15 @@ impl<U> Encode<'_, U> for JumpTargetIndex {
         let count = util::BranchCount(self.branch_map.count());
         encoder.encode(&count)?;
         encoder.write_bits(self.branch_map.raw_map(), count.field_length())?;
-        util::write_implicit_return(encoder, self.irdepth)
+        util::write_implicit_return(encoder, self.iret)
     }
 }
 
 impl fmt::Display for JumpTargetIndex {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         write!(f, "index: {}, {}", self.index, self.branch_map)?;
-        if let Some(irdepth) = self.irdepth {
-            write!(f, ", irdepth: {irdepth}")?;
+        if let Some(iret) = self.iret {
+            write!(f, ", iret: {iret}")?;
         }
         Ok(())
     }

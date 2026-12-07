@@ -46,7 +46,7 @@ trace_test!(
         address: 0x20 - 0x10,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000020, Kind::fence_i)
     }
@@ -70,7 +70,7 @@ trace_test!(
             address: 0x80000026,
             notify: false,
             updiscon: false,
-            irdepth: None,
+            iret: None,
         }),
     } => {
         (0x80000004, UNCOMPRESSED),
@@ -90,7 +90,7 @@ trace_test!(
         address: 0x80000034,
         notify: false,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x8000002a, UNCOMPRESSED),
         (0x8000002e, COMPRESSED),
@@ -128,7 +128,7 @@ trace_test!(
             address: 0x20 - 0x10,
             notify: false,
             updiscon: false,
-            irdepth: None,
+            iret: None,
         }),
     } => {
         [
@@ -172,7 +172,7 @@ trace_test!(
         address: 0x14,
         notify: true,
         updiscon: false,
-        irdepth: None,
+        iret: None,
     } => {
         (0x80000004, UNCOMPRESSED),
         (0x80000008, UNCOMPRESSED),

@@ -152,7 +152,7 @@ impl<B: Binary<I>, S: ReturnStack, I: Info + Clone> Tracer<B, S, I> {
             };
 
             let mut initer = self.state.initializer(&mut self.binary)?;
-            initer.set_stack_depth(payload.implicit_return_depth());
+            initer.set_stack_depth(payload.implicit_return().map(Into::into));
             *(initer.get_branch_map_mut()) = Default::default();
             match self.address_mode {
                 AddressMode::Full => initer.set_address(0u64.wrapping_add_signed(info.address)),
@@ -167,7 +167,7 @@ impl<B: Binary<I>, S: ReturnStack, I: Info + Clone> Tracer<B, S, I> {
             let updiscon_prev = self.state.previous_insn().is_uninferable_discon();
 
             let mut initer = self.state.initializer(&mut self.binary)?;
-            initer.set_stack_depth(payload.implicit_return_depth());
+            initer.set_stack_depth(payload.implicit_return().map(Into::into));
 
             if let InstructionTrace::Branch(branch) = payload {
                 let res = initer.get_branch_map_mut().append(branch.branch_map);
