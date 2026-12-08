@@ -382,6 +382,12 @@ where
     U::DOptions: Encode<'d, U>,
 {
     fn encode(&self, encoder: &mut Encoder<'d, U>) -> Result<(), Error> {
+        use unit::IOptions;
+
+        self.ioptions
+            .update_widths(encoder.widths_mut())
+            .map_err(Error::WidthsUpdateFailure)?;
+
         encoder.write_bit(self.ienable)?;
         encoder.write_bits(
             u8::from(self.encoder_mode),
