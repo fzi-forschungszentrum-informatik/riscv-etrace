@@ -3,7 +3,7 @@
 //! Packet decoder and entities it can decode (packets and payloads)
 //!
 //! This module provides definitions for [payloads][payload] and packets as well
-//! as a [`decoder`] for decoding them from raw trace data.
+//! as an [`Encoder`] and a [`Decoder`] for decoding them from raw trace data.
 
 pub mod decoder;
 pub mod encap;
