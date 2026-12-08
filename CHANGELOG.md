@@ -38,6 +38,12 @@ is based on https://keepachangelog.com/en/1.1.0/.
 - Fns `tracer::Builder::with_features` and `tracer::Builder::features` for
   explicitly setting and retrieving configured `config::Features` for
   `tracer::Tracer`s respectively.
+- An enum `config::IRetVersion` representing a selected version for the optional
+  implicit return feature.
+- A data member `config::Features::implicit_return_version` for selecting a
+  version of the optional implicit return feature.
+- A fn `config::Features::implicit_returns` for retrieving the active implicit
+  return feature version.
 
 ### Changed
 

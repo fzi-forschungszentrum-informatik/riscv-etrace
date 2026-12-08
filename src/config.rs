@@ -88,6 +88,22 @@ pub struct Features {
     /// on the assumption that the traces program is well-behaved and follows
     /// the common risc-v calling conventions.
     pub implicit_returns: bool,
+    /// Version of the implicit return feature
+    ///
+    /// Selects the version of the implicit return feature enabled by
+    /// [`implicit_returns`][Self::implicit_returns].
+    pub implicit_return_version: IRetVersion,
+}
+
+impl Features {
+    /// Retrieve the active implicit return feature version
+    ///
+    /// Returns the selected version of the implicit return feature if it is
+    /// active, `None` otherwise.
+    pub fn implicit_returns(&self) -> Option<IRetVersion> {
+        self.implicit_returns
+            .then_some(self.implicit_return_version)
+    }
 }
 
 /// Address mode
@@ -187,6 +203,32 @@ impl fmt::Display for Version {
         match self {
             Self::V1 => write!(f, "1"),
             Self::V2_0 => write!(f, "2.0"),
+        }
+    }
+}
+
+/// Version of the implicit return feature
+///
+/// Multiple versions/variants of the implicit return feature exist.
+#[derive(Copy, Clone, Default, Debug, PartialEq, Eq)]
+pub enum IRetVersion {
+    /// Feature as defined in the original specification
+    ///
+    /// This version is known to be broken by specification.
+    #[default]
+    Legacy,
+    /// Implicit return extension
+    ///
+    /// The feature is implemented as defined by chapter 15 of version 2.0.5 of
+    /// the specification.
+    Extension,
+}
+
+impl fmt::Display for IRetVersion {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::Legacy => write!(f, "legacy"),
+            Self::Extension => write!(f, "extension"),
         }
     }
 }
