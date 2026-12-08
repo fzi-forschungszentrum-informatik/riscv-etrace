@@ -28,16 +28,16 @@ pub use error::Error;
 
 use crate::config;
 
-/// Create a new [`Builder`] for [`Decoder`][decoder::Decoder]s
+/// Create a new [`Builder`] for [`Encoder`]s and [`Decoder`]s
 pub fn builder() -> Builder<unit::Reference> {
     Default::default()
 }
 
-/// Builder for [`Decoder`][decoder::Decoder]s
+/// Builder for [`Encoder`]s and [`Decoder`]s
 ///
-/// A builder will build a single decoder for a specific slice of bytes. If the
-/// trace data is read in chunks, it may thus be neccessary to build
-/// [`Decoder`][decoder::Decoder]s repeatedly. For this purpose, [`Builder`]
+/// A builder will build a single encoder or decoder for a specific slice of
+/// bytes. If the trace data is read in chunks, it may thus be neccessary to
+/// build [`Encoder`]s/[`Decoder`]s repeatedly. For this purpose, [`Builder`]
 /// implements [`Copy`] and [`Clone`] as long as the [`Unit`][unit::Unit] used
 /// does.
 #[derive(Copy, Clone, Default)]
@@ -58,7 +58,7 @@ impl Builder<unit::Reference> {
 }
 
 impl<U> Builder<U> {
-    /// Set the [`config::Parameters`]
+    /// Build [`Encoder`]/[`Decoder`] for the given [`config::Parameters`]
     pub fn with_params(self, params: &config::Parameters) -> Self {
         Self {
             field_widths: params.into(),
@@ -66,7 +66,7 @@ impl<U> Builder<U> {
         }
     }
 
-    /// Set the trace [`Unit`][unit::Unit] implementation
+    /// Build [`Encoder`]/[`Decoder`] for the given [`Unit`][unit::Unit] type
     pub fn for_unit<V>(self, unit: V) -> Builder<V> {
         Builder {
             field_widths: self.field_widths,
@@ -78,7 +78,7 @@ impl<U> Builder<U> {
         }
     }
 
-    /// Set the width to use for packet source index fields
+    /// Build [`Encoder`]/[`Decoder`] for the given source index field width
     ///
     /// Set the width of fields containing source indices in applicable types of
     /// packets.
@@ -89,7 +89,7 @@ impl<U> Builder<U> {
         }
     }
 
-    /// Set the width to use for packet timestamps
+    /// Build [`Encoder`]/[`Decoder`] for the given packet timestamp width
     ///
     /// Set the width of timestamps in applicable types of encapsulations, e.g.
     /// packet headers. This does not affect the width of the `time` field in
@@ -106,7 +106,7 @@ impl<U> Builder<U> {
         }
     }
 
-    /// Set the width to use for the trace type
+    /// Build [`Encoder`]/[`Decoder`] for the given trace type field width
     ///
     /// Set the width of fields identifying the trace type (e.g. "instruction"
     /// or "data") in applicable types of packets.
@@ -117,11 +117,14 @@ impl<U> Builder<U> {
         }
     }
 
-    /// Activate or deactivate compression for [`Enocder`][encoder::Encoder]s
+    /// Build [`Encoder`]s with compression activated or deactivated
     ///
-    /// Set whether or not [`Enocder`][encoder::Encoder]s build by this builder
-    /// are configured to transparently compress data. Compression is activated
-    /// by default.
+    /// Set whether or not [`Encoder`]s build by this builder are configured to
+    /// transparently compress data. Compression is activated by default.
+    ///
+    /// # Note
+    ///
+    /// [`Decoder`]s always decompress.
     pub fn with_compression(self, compress: bool) -> Self {
         Self {
             no_compress: !compress,
@@ -129,7 +132,7 @@ impl<U> Builder<U> {
         }
     }
 
-    /// Build a [`Decoder`][decoder::Decoder] for the given data
+    /// Build a [`Decoder`] for the given data
     pub fn decoder(self, data: &[u8]) -> decoder::Decoder<'_, U> {
         let mut res = decoder::Decoder::new(
             self.field_widths,
@@ -142,7 +145,7 @@ impl<U> Builder<U> {
         res
     }
 
-    /// Build an [`Encoder`][encoder::Encoder] for this configuration
+    /// Build an [`Encoder`] for this configuration
     pub fn encoder(self, buffer: &mut [u8]) -> encoder::Encoder<'_, U> {
         let mut res = encoder::Encoder::new(
             self.field_widths,
