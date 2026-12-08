@@ -152,7 +152,6 @@ impl<B: Binary<I>, S: ReturnStack, I: Info + Clone> Tracer<B, S, I> {
             };
 
             let mut initer = self.state.initializer(&mut self.binary)?;
-            initer.set_stack_depth(payload.implicit_return().map(Into::into));
             *(initer.get_branch_map_mut()) = Default::default();
             match self.address_mode {
                 AddressMode::Full => initer.set_address(0u64.wrapping_add_signed(info.address)),
@@ -167,7 +166,6 @@ impl<B: Binary<I>, S: ReturnStack, I: Info + Clone> Tracer<B, S, I> {
             let updiscon_prev = self.state.previous_insn().is_uninferable_discon();
 
             let mut initer = self.state.initializer(&mut self.binary)?;
-            initer.set_stack_depth(payload.implicit_return().map(Into::into));
 
             if let InstructionTrace::Branch(branch) = payload {
                 let res = initer.get_branch_map_mut().append(branch.branch_map);
@@ -186,6 +184,7 @@ impl<B: Binary<I>, S: ReturnStack, I: Info + Clone> Tracer<B, S, I> {
                 StopCondition::Address {
                     notify,
                     not_updiscon: !info.updiscon,
+                    iret: info.iret,
                 }
             } else {
                 StopCondition::LastBranch
@@ -250,7 +249,6 @@ impl<B: Binary<I>, S: ReturnStack, I: Info + Clone> Tracer<B, S, I> {
                 };
                 let res = if !thaddr {
                     let mut initer = self.state.initializer(&mut self.binary)?;
-                    initer.set_stack_depth(None);
                     initer.set_address(trap.address);
                     initer.reset_to_address()
                 } else {
@@ -268,7 +266,6 @@ impl<B: Binary<I>, S: ReturnStack, I: Info + Clone> Tracer<B, S, I> {
             }
             Synchronization::Context(ctx) => {
                 let mut initer = self.state.initializer(&mut self.binary)?;
-                initer.set_stack_depth(None);
                 initer.set_context(ctx.into());
                 self.iter_state = IterationState::ContextItem {
                     pc: None,
@@ -305,8 +302,6 @@ impl<B: Binary<I>, S: ReturnStack, I: Info + Clone> Tracer<B, S, I> {
         if let Some(mode) = support.ioptions.address_mode() {
             self.address_mode = mode;
         }
-
-        initer.set_stack_depth(None);
 
         let qual_status = support.qual_status;
         if qual_status != QualStatus::NoChange {
@@ -372,8 +367,6 @@ impl<B: Binary<I>, S: ReturnStack, I: Info + Clone> Tracer<B, S, I> {
                 .handle_result(res)
                 .map_err(Error::CannotAddBranches)?;
         }
-
-        initer.set_stack_depth(None);
 
         Ok(initer)
     }
@@ -564,6 +557,20 @@ impl<B> Builder<B> {
         Self {
             features: Features {
                 implicit_returns,
+                ..self.features
+            },
+            ..self
+        }
+    }
+
+    /// Build a [`Tracer`] for the given version of the implicit return feature
+    ///
+    /// Does not enable implicit returns. New builders are configured for the
+    /// legacy implicit return feature.
+    pub fn with_iret_version(self, version: config::IRetVersion) -> Self {
+        Self {
+            features: Features {
+                implicit_return_version: version,
                 ..self.features
             },
             ..self

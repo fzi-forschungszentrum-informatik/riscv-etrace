@@ -44,6 +44,8 @@ is based on https://keepachangelog.com/en/1.1.0/.
   version of the optional implicit return feature.
 - A fn `config::Features::implicit_returns` for retrieving the active implicit
   return feature version.
+- A fn `tracer::Builder::with_iret_version` for selecting the version of the
+  optional implicit return feature built tracers will assume.
 - Re-exports of `packet::decoder::Decoder` and `packet::encoder::Encoder` in
   `packet`.
 
@@ -57,6 +59,8 @@ is based on https://keepachangelog.com/en/1.1.0/.
   the variant `CannotConstructIrStack`.
 - `tracer::Builder::build` now requires the `types::stack::ReturnStack` to also
   impl `Default`.
+- `tracer::Tracer` is now capable of processing traces using the iret extension
+  introduced in version 2.0.5 of the specification.
 
 ### Removed
 

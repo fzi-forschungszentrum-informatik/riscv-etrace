@@ -5,7 +5,7 @@
 use core::num::NonZeroU8;
 
 use crate::binary::Binary;
-use crate::config::Features;
+use crate::config::{Features, IRetVersion};
 use crate::instruction::{self, Instruction};
 use crate::types::{Context, Privilege, branch};
 
@@ -47,9 +47,6 @@ pub struct State<S: ReturnStack, I: Info> {
     /// Stack of (regular) call return addresses
     return_stack: S,
 
-    /// Stack depth communicated by the current packet
-    stack_depth: Option<usize>,
-
     /// Width of the address bus
     address_width: NonZeroU8,
 
@@ -71,7 +68,6 @@ impl<S: ReturnStack, I: Info + Clone> State<S, I> {
             inferred_address: Default::default(),
             privilege: Default::default(),
             return_stack,
-            stack_depth: Default::default(),
             address_width,
             features,
         }
@@ -147,18 +143,20 @@ impl<S: ReturnStack, I: Info + Clone> State<S, I> {
                 StopCondition::Address {
                     notify: false,
                     not_updiscon: true,
+                    iret,
                 } if hit_address_and_branch
                     && !self.last_insn.is_uninferable_discon()
-                    && self.stack_depth_matches() =>
+                    && iret.map(|i| self.iret_matches(i)) != Some(false) =>
                 {
                     self.inferred_address = Some(self.pc);
                     self.stop_condition = StopCondition::Fused;
                     None
                 }
-                StopCondition::Address { .. }
-                    if self.last_insn.is_return()
-                        && self.branch_map.count() == 0
-                        && self.stack_depth == Some(self.return_stack.depth()) =>
+                StopCondition::Address {
+                    iret: Some(iret), ..
+                } if self.last_insn.is_return()
+                    && self.branch_map.count() == 0
+                    && self.iret_matches(iret) =>
                 {
                     self.stop_condition = StopCondition::Fused;
                     return self
@@ -330,6 +328,11 @@ impl<S: ReturnStack, I: Info + Clone> State<S, I> {
     /// `pop_return_stack` of the reference implementation.
     fn implicit_return_address(&mut self, insn: &I) -> Option<u64> {
         if insn.is_return() {
+            if self.features().implicit_return_version == IRetVersion::Extension
+                && let StopCondition::Address { iret: Some(c), .. } = &mut self.stop_condition
+            {
+                *c = c.saturating_sub(1);
+            }
             self.return_stack.pop()
         } else {
             None
@@ -361,12 +364,13 @@ impl<S: ReturnStack, I: Info + Clone> State<S, I> {
 
     /// Determine whether the stack's depth matches the current packet's value
     ///
-    /// Returns `true` if [`stack_depth`][Self::stack_depth] either matches the
-    /// depth of [`return_stack`][Self::return_stack] or is [`None`].
-    fn stack_depth_matches(&self) -> bool {
-        self.stack_depth
-            .map(|d| d == self.return_stack.depth())
-            .unwrap_or(true)
+    /// Returns `true` if [`stack_depth`][Self::stack_depth] matches the depth
+    /// of [`return_stack`][Self::return_stack].
+    fn iret_matches(&self, iret: u8) -> bool {
+        match self.features().implicit_return_version {
+            IRetVersion::Legacy => self.return_stack.depth() == iret.into(),
+            IRetVersion::Extension => iret == 0,
+        }
     }
 }
 
@@ -430,11 +434,6 @@ impl<S: ReturnStack, B: Binary<I>, I: Info> Initializer<'_, S, B, I> {
         self.state.privilege = context.privilege;
     }
 
-    /// Set the stack depth
-    pub fn set_stack_depth(&mut self, depth: Option<usize>) {
-        self.state.stack_depth = depth;
-    }
-
     /// Get a mutable refetence to the [`State`]'s enabled [`Features`]
     pub fn get_features_mut(&mut self) -> &mut Features {
         &mut self.state.features
@@ -483,7 +482,11 @@ pub enum StopCondition {
     /// Stop at the last branch recorded in the branch map (i.e. don't empty it)
     LastBranch,
     /// Stop when reaching a condition provided by an address packet
-    Address { notify: bool, not_updiscon: bool },
+    Address {
+        notify: bool,
+        not_updiscon: bool,
+        iret: Option<u8>,
+    },
     /// Stop at synchonization point (defined in sync packet)
     Sync { context: Context },
     /// The state is already fused and shall not be advanced
