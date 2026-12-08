@@ -347,6 +347,8 @@ pub struct Support<I = unit::ReferenceIOptions, D = unit::ReferenceDOptions> {
 
 impl<U: Unit> Decode<'_, U> for Support<U::IOptions, U::DOptions> {
     fn decode(decoder: &mut Decoder<U>) -> Result<Self, Error> {
+        use unit::IOptions;
+
         let ienable = decoder.read_bit()?;
         let encoder_mode = decoder
             .read_bits::<u8>(decoder.unit().encoder_mode_width())?
@@ -357,6 +359,10 @@ impl<U: Unit> Decode<'_, U> for Support<U::IOptions, U::DOptions> {
         let denable = decoder.read_bit()?;
         let dloss = decoder.read_bit()?;
         let doptions = U::decode_doptions(decoder)?;
+
+        ioptions
+            .update_widths(decoder.widths_mut())
+            .map_err(Error::WidthsUpdateFailure)?;
         Ok(Support {
             ienable,
             encoder_mode,
