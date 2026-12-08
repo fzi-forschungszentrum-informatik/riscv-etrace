@@ -68,7 +68,7 @@ impl<'d, U> Encoder<'d, U> {
     }
 
     /// Retrieve the payload field widths
-    pub(super) fn widths(&self) -> &Widths {
+    pub fn widths(&self) -> &Widths {
         &self.field_widths
     }
 

@@ -6,17 +6,30 @@ use core::num::NonZeroU8;
 
 use crate::config::Parameters;
 
-/// Widths of various payload fields
+/// Widths of various [`Payload`][super::payload::Payload] fields
 #[derive(Copy, Clone)]
 pub struct Widths {
+    /// Bitwidth of subformat in [`extension payloads`][super::ext::Extension]
     pub format0_subformat: u8,
+    /// Bitwidth of cache index fields
     pub cache_index: u8,
+    /// Bitwidth of fields communicating privilege levels
     pub privilege: NonZeroU8,
+    /// Bitwidth of timestamps
     pub time: Option<NonZeroU8>,
+    /// Bitidth of context (indentifier) fields
     pub context: Option<NonZeroU8>,
+    /// Bitwidth of fields communicating an exception or interrupt cause
     pub ecause: NonZeroU8,
+    /// Number of least significant bits omitted from addresses
     pub iaddress_lsb: u8,
+    /// Bitwidth of (instruction) addresses
+    ///
+    /// Denotes the bitwidth of both absolute and relative addresses of
+    /// instructions including the least significant bits that are omitted
+    /// from payloads ([`iaddress_lsb`][Self::iaddress_lsb]).
     pub iaddress: NonZeroU8,
+    /// Bitwidth of fields related to stack depth and iret in address payloads
     pub stack_depth: Option<NonZeroU8>,
 }
 

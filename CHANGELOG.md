@@ -48,6 +48,7 @@ is based on https://keepachangelog.com/en/1.1.0/.
   optional implicit return feature built tracers will assume.
 - Re-exports of `packet::decoder::Decoder` and `packet::encoder::Encoder` in
   `packet`.
+- A fn `packet::Builder::with_widths` for setting field widths directly.
 
 ### Changed
 
@@ -61,6 +62,9 @@ is based on https://keepachangelog.com/en/1.1.0/.
   impl `Default`.
 - `tracer::Tracer` is now capable of processing traces using the iret extension
   introduced in version 2.0.5 of the specification.
+- The module `packet::width`, which contains the type `Widths`, as well as the
+  fns `packet::encoder::Encoder::widths` and `packet::decoder::Decoder::widths`
+  were made public.
 
 ### Removed
 

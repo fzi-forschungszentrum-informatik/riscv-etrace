@@ -17,7 +17,7 @@ pub mod sync;
 pub mod truncate;
 pub mod unit;
 mod util;
-mod width;
+pub mod width;
 
 #[cfg(test)]
 mod tests;
@@ -62,6 +62,14 @@ impl<U> Builder<U> {
     pub fn with_params(self, params: &config::Parameters) -> Self {
         Self {
             field_widths: params.into(),
+            ..self
+        }
+    }
+
+    /// Build [`Encoder`]/[`Decoder`] for the given field [`width::Widths`]
+    pub fn with_widths(self, field_widths: width::Widths) -> Self {
+        Self {
+            field_widths,
             ..self
         }
     }
