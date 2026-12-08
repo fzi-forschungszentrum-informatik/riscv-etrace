@@ -44,6 +44,8 @@ is based on https://keepachangelog.com/en/1.1.0/.
   version of the optional implicit return feature.
 - A fn `config::Features::implicit_returns` for retrieving the active implicit
   return feature version.
+- Re-exports of `packet::decoder::Decoder` and `packet::encoder::Encoder` in
+  `packet`.
 
 ### Changed
 
