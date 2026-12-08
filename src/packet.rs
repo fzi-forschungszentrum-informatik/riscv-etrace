@@ -66,6 +66,14 @@ impl<U> Builder<U> {
         }
     }
 
+    /// Build [`Encoder`]/[`Decoder`] for the given field [`width::Widths`]
+    pub fn with_widths(self, field_widths: width::Widths) -> Self {
+        Self {
+            field_widths,
+            ..self
+        }
+    }
+
     /// Build [`Encoder`]/[`Decoder`] for the given [`Unit`][unit::Unit] type
     pub fn for_unit<V>(self, unit: V) -> Builder<V> {
         Builder {
