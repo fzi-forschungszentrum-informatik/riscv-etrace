@@ -22,6 +22,8 @@ mod width;
 #[cfg(test)]
 mod tests;
 
+pub use decoder::Decoder;
+pub use encoder::Encoder;
 pub use error::Error;
 
 use crate::config;
