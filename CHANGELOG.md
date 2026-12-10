@@ -44,8 +44,10 @@ is based on https://keepachangelog.com/en/1.1.0/.
   version of the optional implicit return feature.
 - A fn `config::Features::implicit_returns` for retrieving the active implicit
   return feature version.
-- A fn `tracer::Builder::with_iret_version` for selecting the version of the
-  optional implicit return feature built tracers will assume.
+- Fns `tracer::Builder::with_iret_version` and
+  `tracer::Builder::with_iret_max_depth` for selecting the version of and
+  setting the maximum stack depth for the optional implicit return feature built
+  tracers will assume.
 - Re-exports of `packet::decoder::Decoder` and `packet::encoder::Encoder` in
   `packet`.
 - A fn `packet::Builder::with_widths` for setting field widths directly.
@@ -59,6 +61,8 @@ is based on https://keepachangelog.com/en/1.1.0/.
   `packet::unit::StandardDOptions` as well as an entry in `packet::unit::PLUGS`
   for support for the Standard Support Packet extension as defined in Chapter 13
   of the specification (version 2.1).
+- A fn `tracer::Builder::for_ioptions` for updating the configuration a `Tracer`
+  if built for from given `packet::unit::IOptions`.
 
 ### Changed
 

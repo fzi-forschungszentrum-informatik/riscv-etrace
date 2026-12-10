@@ -500,15 +500,12 @@ impl<B> Builder<B> {
     ///
     /// New builders assume [`Default`] parameters.
     pub fn with_params(self, config: &config::Parameters) -> Self {
-        let max_stack_depth = if config.return_stack_size_p > 0 {
-            1 << config.return_stack_size_p
-        } else if config.call_counter_size_p > 0 {
-            1 << config.call_counter_size_p
+        let iret_depth = if config.return_stack_size_p > 0 {
+            config.return_stack_size_p
         } else {
-            0
+            config.call_counter_size_p
         };
         Self {
-            max_stack_depth,
             address_width: config.iaddress_width_p,
             features: Features {
                 sequentially_inferred_jumps: config.sijump_p,
@@ -516,6 +513,7 @@ impl<B> Builder<B> {
             },
             ..self
         }
+        .with_iret_max_depth(iret_depth)
     }
 
     /// Build the [`Tracer`] with the given [`Binary`]
@@ -573,6 +571,23 @@ impl<B> Builder<B> {
         }
     }
 
+    /// Build a [`Tracer`] with a given max depth exponent for the iret feature
+    ///
+    /// When called with a positive (non-zero) value `n`, the built [`Tracer`]
+    /// will be configured with a maximum stack depth of `1 << n` for implicit
+    /// returns. When called with `0`, the maximum stack depth will be `0`.
+    ///
+    /// # Note
+    ///
+    /// The stack depth is usually configured from [`config::Parameters`] via
+    /// [`with_params`][Self::with_params].
+    pub fn with_iret_max_depth(self, depth_exp: u8) -> Self {
+        Self {
+            max_stack_depth: if depth_exp > 0 { 1 << depth_exp } else { 0 },
+            ..self
+        }
+    }
+
     /// Build a [`Tracer`] for the given version of the implicit return feature
     ///
     /// Does not enable implicit returns. New builders are configured for the
@@ -585,6 +600,27 @@ impl<B> Builder<B> {
             },
             ..self
         }
+    }
+
+    /// Built a [`Tracer`] as if it received the given [`IOptions`]
+    ///
+    /// Applies updates from the given [`IOptions`] to the build configuration.
+    /// Those updates may include feature activations, the addres mode and other
+    /// configuration.
+    pub fn for_ioptions<E>(mut self, ioptions: impl IOptions) -> Result<Self, Error<E>> {
+        ioptions
+            .update_features(&mut self.features)
+            .map_err(Error::UnsupportedFeature)?;
+
+        if let Some(mode) = ioptions.address_mode() {
+            self.address_mode = mode;
+        }
+
+        if let Some(depth) = ioptions.implicit_return_depth() {
+            self = self.with_iret_max_depth(depth.get());
+        }
+
+        Ok(self)
     }
 
     /// Build a [`Tracer`] for the given version of the tracing specification
