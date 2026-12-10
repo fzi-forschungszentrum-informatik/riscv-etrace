@@ -34,7 +34,8 @@ libraries are supported:
 Some aspects of support packets are defined by trace encoder implementations.
 This library provides an interface for abstracting them and support for the
 followng specific encoders (and, of course, compatible units):
-* the reference encoder implementation and
+* the reference encoder implementation,
+* encoders issuing standart support packets and
 * the [PULP rv tracer](https://github.com/pulp-platform/rv_tracer).
 
 ## License
