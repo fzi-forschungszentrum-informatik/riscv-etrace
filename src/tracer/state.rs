@@ -439,6 +439,11 @@ impl<S: ReturnStack, B: Binary<I>, I: Info> Initializer<'_, S, B, I> {
         &mut self.state.features
     }
 
+    /// Get a mutable refetence to the [`State`]'s [`ReturnStack`]
+    pub fn get_return_stack_mut(&mut self) -> &mut S {
+        &mut self.state.return_stack
+    }
+
     /// Set a [`StopCondition`]
     ///
     /// This operation concludes the configuration.

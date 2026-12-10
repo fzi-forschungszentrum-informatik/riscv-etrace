@@ -49,8 +49,10 @@ is based on https://keepachangelog.com/en/1.1.0/.
 - Re-exports of `packet::decoder::Decoder` and `packet::encoder::Encoder` in
   `packet`.
 - A fn `packet::Builder::with_widths` for setting field widths directly.
-- A trait fn `packet::unit::IOptions::update_widths` with a provided stub impl
-  for ioptions that communicate updates to field widths.
+- Trait fns `packet::unit::IOptions::update_widths` and
+  `packet::unit::IOptions::implicit_return_depth` with provided stub impls for
+  ioptions that communicate updates to field widths and maximum stack depth for
+  implicit returns, respectively.
 
 ### Changed
 
@@ -73,6 +75,8 @@ is based on https://keepachangelog.com/en/1.1.0/.
 - The `packet::decoder::Decode` and `packet::encoder::Encode` impls for
   `packet::sync::Support` (and thus potentially other payload types) now update
   the `packet::decoder::Decoder`/`packet::encoder::Encoder`'s field widths.
+- `tracer::Tracer` now applies updates to the maximum stack depth for implicit
+  returns communicated by trace encoders via ioptions.
 
 ### Removed
 

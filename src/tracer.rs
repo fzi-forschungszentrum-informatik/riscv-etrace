@@ -299,6 +299,16 @@ impl<B: Binary<I>, S: ReturnStack, I: Info + Clone> Tracer<B, S, I> {
             .update_features(initer.get_features_mut())
             .map_err(Error::UnsupportedFeature)?;
 
+        if let Some(depth) = support.ioptions.implicit_return_depth() {
+            let depth = 1 << depth.get();
+            let stack = initer.get_return_stack_mut();
+            if stack.max_depth() != depth {
+                // We don't want to reset the stack for just any stray support
+                // payload.
+                stack.reset(depth)?;
+            }
+        }
+
         if let Some(mode) = support.ioptions.address_mode() {
             self.address_mode = mode;
         }
