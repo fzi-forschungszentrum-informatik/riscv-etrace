@@ -49,10 +49,16 @@ is based on https://keepachangelog.com/en/1.1.0/.
 - Re-exports of `packet::decoder::Decoder` and `packet::encoder::Encoder` in
   `packet`.
 - A fn `packet::Builder::with_widths` for setting field widths directly.
-- Trait fns `packet::unit::IOptions::update_widths` and
+- Trait fns `packet::unit::IOptions::update_widths`,
+  `packet::unit::IOptions::implicit_return_version` and
   `packet::unit::IOptions::implicit_return_depth` with provided stub impls for
-  ioptions that communicate updates to field widths and maximum stack depth for
+  ioptions that communicate updates to field widths, the version of the implicit
+  return feature and maximum stack depth for
   implicit returns, respectively.
+- Types `packet::unit::Standard`, `packet::unit::StandardIOptions` and
+  `packet::unit::StandardDOptions` as well as an entry in `packet::unit::PLUGS`
+  for support for the Standard Support Packet extension as defined in Chapter 13
+  of the specification (version 2.1).
 
 ### Changed
 

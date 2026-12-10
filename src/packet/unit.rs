@@ -18,7 +18,7 @@ use super::encoder::{Encode, Encoder};
 use super::error::Error;
 use super::width::Widths;
 
-use config::AddressMode;
+use config::{AddressMode, IRetVersion};
 
 /// Specifics about a trace unit implementation
 pub trait Unit<U = Self> {
@@ -78,6 +78,14 @@ pub trait IOptions: Send + Sync {
         None
     }
 
+    /// Retrieve the version of the implicit return feature
+    ///
+    /// Returns `Some` `IRetVersion` if the encoder signals a specific version,
+    /// regardless of whether the feature is active or not.
+    fn implicit_return_version(&self) -> Option<IRetVersion> {
+        None
+    }
+
     /// Retrieve the maximum depth for the implicit return feature
     ///
     /// Returns `Some(d)` if the encoder signals a (new) maximum return stack
@@ -134,6 +142,9 @@ pub trait IOptions: Send + Sync {
         if let Some(returns) = self.implicit_return() {
             features.implicit_returns = returns;
         }
+        if let Some(version) = self.implicit_return_version() {
+            features.implicit_return_version = version;
+        }
 
         Ok(())
     }
@@ -156,6 +167,10 @@ impl<T: IOptions + ?Sized> IOptions for Arc<T> {
 
     fn implicit_return(&self) -> Option<bool> {
         T::implicit_return(self.as_ref())
+    }
+
+    fn implicit_return_version(&self) -> Option<IRetVersion> {
+        T::implicit_return_version(self.as_ref())
     }
 
     fn implicit_return_depth(&self) -> Option<NonZeroU8> {
@@ -197,6 +212,10 @@ impl<T: IOptions + ?Sized> IOptions for alloc::boxed::Box<T> {
         T::implicit_return(self.as_ref())
     }
 
+    fn implicit_return_version(&self) -> Option<IRetVersion> {
+        T::implicit_return_version(self.as_ref())
+    }
+
     fn implicit_return_depth(&self) -> Option<NonZeroU8> {
         T::implicit_return_depth(self.as_ref())
     }
@@ -234,6 +253,10 @@ impl<L: IOptions, R: IOptions> IOptions for either::Either<L, R> {
 
     fn implicit_return(&self) -> Option<bool> {
         either::for_both!(self, o => o.implicit_return())
+    }
+
+    fn implicit_return_version(&self) -> Option<IRetVersion> {
+        either::for_both!(self, o => o.implicit_return_version())
     }
 
     fn implicit_return_depth(&self) -> Option<NonZeroU8> {
@@ -399,6 +422,197 @@ impl<U> Encode<'_, U> for ReferenceDOptions {
 }
 
 impl DOptions for ReferenceDOptions {}
+
+/// Standard trace [`Unit`]
+///
+/// Unit compatible with the standard support packet defined in chapter 13 of
+/// the specification (version 2.1.0).
+#[derive(Copy, Clone, Debug, Default, PartialEq)]
+pub struct Standard;
+
+impl<U> Unit<U> for Standard {
+    type IOptions = StandardIOptions;
+    type DOptions = StandardDOptions;
+
+    fn encoder_mode_width(&self) -> u8 {
+        2
+    }
+
+    fn decode_ioptions(decoder: &mut Decoder<U>) -> Result<Self::IOptions, Error> {
+        Decode::decode(decoder)
+    }
+
+    fn decode_doptions(decoder: &mut Decoder<U>) -> Result<Self::DOptions, Error> {
+        Decode::decode(decoder)
+    }
+}
+
+/// [`IOptions`] for the [`Standard`] [`Unit`]
+#[derive(Copy, Clone, Default, Debug, PartialEq)]
+pub struct StandardIOptions {
+    pub sijump: bool,
+    pub implicit_return: bool,
+    pub branch_predictior: bool,
+    pub jump_target_cache: bool,
+    pub implicit_exception: bool,
+    pub full_address: bool,
+    pub resync_disabled: bool,
+    pub iret_ext: bool,
+    pub time_width: u8,
+    pub f0s_width: u8,
+    pub return_stack_size: u8,
+    pub call_counter_size: u8,
+    pub bpred_size: u8,
+    pub cache_size: u8,
+}
+
+impl<U> Decode<'_, U> for StandardIOptions {
+    fn decode(decoder: &mut Decoder<U>) -> Result<Self, Error> {
+        let sijump = decoder.read_bit()?;
+        let implicit_return = decoder.read_bit()?;
+        let branch_predictior = decoder.read_bit()?;
+        let jump_target_cache = decoder.read_bit()?;
+        let implicit_exception = decoder.read_bit()?;
+        let full_address = decoder.read_bit()?;
+        let resync_disabled = decoder.read_bit()?;
+        let iret_ext = decoder.read_bit()?;
+        let time_width = decoder.read_bits(3)?;
+        let f0s_width = decoder.read_bits(2)?;
+        let return_stack_size = decoder.read_bits(3)?;
+        let call_counter_size = decoder.read_bits(4)?;
+        let bpred_size = decoder.read_bits(3)?;
+        let cache_size = decoder.read_bits(3)?;
+        Ok(Self {
+            sijump,
+            implicit_return,
+            branch_predictior,
+            jump_target_cache,
+            implicit_exception,
+            full_address,
+            resync_disabled,
+            iret_ext,
+            time_width,
+            f0s_width,
+            return_stack_size,
+            call_counter_size,
+            bpred_size,
+            cache_size,
+        })
+    }
+}
+
+impl<U> Encode<'_, U> for StandardIOptions {
+    fn encode(&self, encoder: &mut Encoder<U>) -> Result<(), Error> {
+        encoder.write_bit(self.sijump)?;
+        encoder.write_bit(self.implicit_return)?;
+        encoder.write_bit(self.branch_predictior)?;
+        encoder.write_bit(self.jump_target_cache)?;
+        encoder.write_bit(self.implicit_exception)?;
+        encoder.write_bit(self.full_address)?;
+        encoder.write_bit(self.resync_disabled)?;
+        encoder.write_bit(self.iret_ext)?;
+        encoder.write_bits(self.time_width, 3)?;
+        encoder.write_bits(self.f0s_width, 2)?;
+        encoder.write_bits(self.return_stack_size, 3)?;
+        encoder.write_bits(self.call_counter_size, 4)?;
+        encoder.write_bits(self.bpred_size, 3)?;
+        encoder.write_bits(self.cache_size, 3)
+    }
+}
+
+impl IOptions for StandardIOptions {
+    fn address_mode(&self) -> Option<AddressMode> {
+        Some(AddressMode::from_full(self.full_address))
+    }
+
+    fn sequentially_inferred_jumps(&self) -> Option<bool> {
+        Some(self.sijump)
+    }
+
+    fn implicit_return(&self) -> Option<bool> {
+        Some(self.implicit_return)
+    }
+
+    fn implicit_return_version(&self) -> Option<IRetVersion> {
+        if self.iret_ext {
+            Some(IRetVersion::Extension)
+        } else {
+            Some(IRetVersion::Legacy)
+        }
+    }
+
+    fn implicit_return_depth(&self) -> Option<NonZeroU8> {
+        NonZeroU8::new(self.return_stack_size).or(NonZeroU8::new(self.call_counter_size))
+    }
+
+    fn implicit_exception(&self) -> Option<bool> {
+        Some(self.implicit_exception)
+    }
+
+    fn branch_prediction(&self) -> Option<bool> {
+        Some(self.branch_predictior)
+    }
+
+    fn jump_target_cache(&self) -> Option<bool> {
+        Some(self.jump_target_cache)
+    }
+
+    fn update_widths(&self, widths: &mut Widths) -> Result<(), &'static str> {
+        use core::num::NonZeroU8;
+
+        let time = self.time_width.checked_shl(4).ok_or("Invalid time width")?;
+        let stack_depth = if self.iret_ext {
+            8
+        } else {
+            self.return_stack_size
+                + if self.return_stack_size > 0 { 1 } else { 0 }
+                + self.call_counter_size
+        };
+        widths.format0_subformat = self.f0s_width;
+        widths.time = NonZeroU8::new(time);
+        widths.stack_depth = NonZeroU8::new(stack_depth);
+        Ok(())
+    }
+}
+
+/// [`DOptions`] for the [`Standard`] [`Unit`]
+#[derive(Copy, Clone, Default, Debug, PartialEq)]
+pub struct StandardDOptions {
+    pub mmacas_ext: bool,
+    pub no_address: bool,
+    pub no_data: bool,
+    pub full_address: bool,
+    pub full_data: bool,
+}
+
+impl<U> Decode<'_, U> for StandardDOptions {
+    fn decode(decoder: &mut Decoder<U>) -> Result<Self, Error> {
+        let mmacas_ext = decoder.read_bit()?;
+        let no_address = decoder.read_bit()?;
+        let no_data = decoder.read_bit()?;
+        let full_address = decoder.read_bit()?;
+        let full_data = decoder.read_bit()?;
+        Ok(Self {
+            mmacas_ext,
+            no_address,
+            no_data,
+            full_address,
+            full_data,
+        })
+    }
+}
+
+impl<U> Encode<'_, U> for StandardDOptions {
+    fn encode(&self, encoder: &mut Encoder<U>) -> Result<(), Error> {
+        encoder.write_bit(self.mmacas_ext)?;
+        encoder.write_bit(self.no_address)?;
+        encoder.write_bit(self.no_data)?;
+        encoder.write_bit(self.full_address)?;
+        encoder.write_bit(self.full_data)
+    }
+}
+
+impl DOptions for StandardDOptions {}
 
 /// PULP trace [`Unit`]
 ///
@@ -580,6 +794,9 @@ pub const PLUGS: &[PlugsEntry<'static>] = &[
         "Reference flow's original encoder model",
         || Plug::new(&Reference),
     ),
+    PlugsEntry::new("standard", "Standard support packet format", || {
+        Plug::new(&Standard)
+    }),
     PlugsEntry::new("pulp", "PULP plattform's rv_tracer", || Plug::new(&PULP)),
 ];
 
