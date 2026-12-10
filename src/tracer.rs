@@ -602,6 +602,27 @@ impl<B> Builder<B> {
         }
     }
 
+    /// Built a [`Tracer`] as if it received the given [`IOptions`]
+    ///
+    /// Applies updates from the given [`IOptions`] to the build configuration.
+    /// Those updates may include feature activations, the addres mode and other
+    /// configuration.
+    pub fn for_ioptions<E>(mut self, ioptions: impl IOptions) -> Result<Self, Error<E>> {
+        ioptions
+            .update_features(&mut self.features)
+            .map_err(Error::UnsupportedFeature)?;
+
+        if let Some(mode) = ioptions.address_mode() {
+            self.address_mode = mode;
+        }
+
+        if let Some(depth) = ioptions.implicit_return_depth() {
+            self = self.with_iret_max_depth(depth.get());
+        }
+
+        Ok(self)
+    }
+
     /// Build a [`Tracer`] for the given version of the tracing specification
     ///
     /// New builders are configured for [`Version::V2_0`]. This setting doesn't
