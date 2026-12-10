@@ -7,8 +7,8 @@ is based on https://keepachangelog.com/en/1.1.0/.
 
 ### Added
 
-- `decoder::unit::IOptions` impl for `Arc<decoder::unit::IOptions>`.
-- `decoder::unit::DOptions` impl for `Arc<decoder::unit::DOptions>`.
+- `packet::unit::IOptions` impl for `Arc<packet::unit::IOptions>`.
+- `packet::unit::DOptions` impl for `Arc<packet::unit::DOptions>`.
 - A fn `packet::payload::InstructionTrace::as_sync` and a fn
   `packet::payload::Payload::as_sync` for viewing payloads as
   `packet::sync::Synchronization`.
