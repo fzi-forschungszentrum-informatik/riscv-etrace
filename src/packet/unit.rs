@@ -152,6 +152,10 @@ impl<T: IOptions + ?Sized> IOptions for Arc<T> {
     fn jump_target_cache(&self) -> Option<bool> {
         T::jump_target_cache(self.as_ref())
     }
+
+    fn update_features(&self, features: &mut config::Features) -> Result<(), &'static str> {
+        T::update_features(self.as_ref(), features)
+    }
 }
 
 #[cfg(feature = "alloc")]
@@ -179,6 +183,10 @@ impl<T: IOptions + ?Sized> IOptions for alloc::boxed::Box<T> {
     fn jump_target_cache(&self) -> Option<bool> {
         T::jump_target_cache(self.as_ref())
     }
+
+    fn update_features(&self, features: &mut config::Features) -> Result<(), &'static str> {
+        T::update_features(self.as_ref(), features)
+    }
 }
 
 #[cfg(feature = "either")]
@@ -205,6 +213,10 @@ impl<L: IOptions, R: IOptions> IOptions for either::Either<L, R> {
 
     fn jump_target_cache(&self) -> Option<bool> {
         either::for_both!(self, o => o.jump_target_cache())
+    }
+
+    fn update_features(&self, features: &mut config::Features) -> Result<(), &'static str> {
+        either::for_both!(self, o => o.update_features(features))
     }
 }
 

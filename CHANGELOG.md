@@ -85,6 +85,9 @@ is based on https://keepachangelog.com/en/1.1.0/.
 - The implementation of the (broken by spec) implicit return feature is now
   (closer) aligned with the specification. Our implementation was previously
   outright broken.
+- The `packet::unit::IOptions` impl for `Arc`, `Box` and `either::Either` now
+  forward/dispatch calls to `update_features`. Previously special impls would
+  be shadowed when wrapped in those containers.
 
 ## 0.10.0 - 2026-06-03
 
