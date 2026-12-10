@@ -72,6 +72,11 @@ impl<'d, U> Encoder<'d, U> {
         &self.field_widths
     }
 
+    /// Get a mutable reference to the payload field [`Widths`]
+    pub fn widths_mut(&mut self) -> &mut Widths {
+        &mut self.field_widths
+    }
+
     /// Retrieve the hart index width
     pub(super) fn hart_index_width(&self) -> u8 {
         self.hart_index_width

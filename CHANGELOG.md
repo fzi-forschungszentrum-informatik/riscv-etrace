@@ -49,6 +49,8 @@ is based on https://keepachangelog.com/en/1.1.0/.
 - Re-exports of `packet::decoder::Decoder` and `packet::encoder::Encoder` in
   `packet`.
 - A fn `packet::Builder::with_widths` for setting field widths directly.
+- A trait fn `packet::unit::IOptions::update_widths` with a provided stub impl
+  for ioptions that communicate updates to field widths.
 
 ### Changed
 
@@ -58,13 +60,19 @@ is based on https://keepachangelog.com/en/1.1.0/.
 - Impls of `types::stack::ReturnStack` now also require a fn `clear`.
 - `tracer::error::Error` gained a variant `CannotAllocateIrStack` and lost
   the variant `CannotConstructIrStack`.
+- `packet::error::Error` gained a variant `WidthsUpdateFailure` for
+  communicating failures during (`packet::unit::IOptions`-driven) width updates.
 - `tracer::Builder::build` now requires the `types::stack::ReturnStack` to also
   impl `Default`.
 - `tracer::Tracer` is now capable of processing traces using the iret extension
   introduced in version 2.0.5 of the specification.
-- The module `packet::width`, which contains the type `Widths`, as well as the
-  fns `packet::encoder::Encoder::widths` and `packet::decoder::Decoder::widths`
+- The module `packet::width`, which contains the type `Widths`, as well as fns
+  `packet::encoder::Encoder::widths`, `packet::encoder::Encoder::widths_mut`,
+  `packet::decoder::Decoder::widths` and `packet::decoder::Decoder::widths_mut`
   were made public.
+- The `packet::decoder::Decode` and `packet::encoder::Encode` impls for
+  `packet::sync::Support` (and thus potentially other payload types) now update
+  the `packet::decoder::Decoder`/`packet::encoder::Encoder`'s field widths.
 
 ### Removed
 

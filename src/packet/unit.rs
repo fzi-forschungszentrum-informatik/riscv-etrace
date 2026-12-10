@@ -15,6 +15,7 @@ use crate::config;
 use super::decoder::{Decode, Decoder};
 use super::encoder::{Encode, Encoder};
 use super::error::Error;
+use super::width::Widths;
 
 use config::AddressMode;
 
@@ -125,6 +126,11 @@ pub trait IOptions: Send + Sync {
 
         Ok(())
     }
+
+    /// Update the given payload field [`Widths`] based on these ioptions
+    fn update_widths(&self, _widths: &mut Widths) -> Result<(), &'static str> {
+        Ok(())
+    }
 }
 
 #[cfg(feature = "alloc")]
@@ -155,6 +161,10 @@ impl<T: IOptions + ?Sized> IOptions for Arc<T> {
 
     fn update_features(&self, features: &mut config::Features) -> Result<(), &'static str> {
         T::update_features(self.as_ref(), features)
+    }
+
+    fn update_widths(&self, widths: &mut Widths) -> Result<(), &'static str> {
+        T::update_widths(self.as_ref(), widths)
     }
 }
 
@@ -187,6 +197,10 @@ impl<T: IOptions + ?Sized> IOptions for alloc::boxed::Box<T> {
     fn update_features(&self, features: &mut config::Features) -> Result<(), &'static str> {
         T::update_features(self.as_ref(), features)
     }
+
+    fn update_widths(&self, widths: &mut Widths) -> Result<(), &'static str> {
+        T::update_widths(self.as_ref(), widths)
+    }
 }
 
 #[cfg(feature = "either")]
@@ -217,6 +231,10 @@ impl<L: IOptions, R: IOptions> IOptions for either::Either<L, R> {
 
     fn update_features(&self, features: &mut config::Features) -> Result<(), &'static str> {
         either::for_both!(self, o => o.update_features(features))
+    }
+
+    fn update_widths(&self, widths: &mut Widths) -> Result<(), &'static str> {
+        either::for_both!(self, o => o.update_widths(widths))
     }
 }
 
