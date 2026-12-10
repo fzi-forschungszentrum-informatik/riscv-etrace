@@ -9,6 +9,7 @@
 #[cfg(feature = "alloc")]
 use alloc::sync::Arc;
 use core::fmt;
+use core::num::NonZeroU8;
 
 use crate::config;
 
@@ -73,6 +74,16 @@ pub trait IOptions: Send + Sync {
     /// function return addresses and `Some(false)` if it signals that it _does_
     /// report them.
     fn implicit_return(&self) -> Option<bool> {
+        None
+    }
+
+    /// Retrieve the maximum depth for the implicit return feature
+    ///
+    /// Returns `Some(d)` if the encoder signals a (new) maximum return stack
+    /// depth `1 << d`. Implementations may return `None` if the implicit return
+    /// feature is deactivated ([`implicit_return`][Self::implicit_return]
+    /// returns `Some(false)`.
+    fn implicit_return_depth(&self) -> Option<NonZeroU8> {
         None
     }
 
@@ -141,6 +152,10 @@ impl<T: IOptions + ?Sized> IOptions for Arc<T> {
         T::implicit_return(self.as_ref())
     }
 
+    fn implicit_return_depth(&self) -> Option<NonZeroU8> {
+        T::implicit_return_depth(self.as_ref())
+    }
+
     fn implicit_exception(&self) -> Option<bool> {
         T::implicit_exception(self.as_ref())
     }
@@ -172,6 +187,10 @@ impl<T: IOptions + ?Sized> IOptions for alloc::boxed::Box<T> {
         T::implicit_return(self.as_ref())
     }
 
+    fn implicit_return_depth(&self) -> Option<NonZeroU8> {
+        T::implicit_return_depth(self.as_ref())
+    }
+
     fn implicit_exception(&self) -> Option<bool> {
         T::implicit_exception(self.as_ref())
     }
@@ -201,6 +220,10 @@ impl<L: IOptions, R: IOptions> IOptions for either::Either<L, R> {
 
     fn implicit_return(&self) -> Option<bool> {
         either::for_both!(self, o => o.implicit_return())
+    }
+
+    fn implicit_return_depth(&self) -> Option<NonZeroU8> {
+        either::for_both!(self, o => o.implicit_return_depth())
     }
 
     fn implicit_exception(&self) -> Option<bool> {
