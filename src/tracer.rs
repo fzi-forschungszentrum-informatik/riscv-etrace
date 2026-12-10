@@ -573,6 +573,23 @@ impl<B> Builder<B> {
         }
     }
 
+    /// Build a [`Tracer`] with a given max depth exponent for the iret feature
+    ///
+    /// When called with a positive (non-zero) value `n`, the built [`Tracer`]
+    /// will be configured with a maximum stack depth of `1 << n` for implicit
+    /// returns. When called with `0`, the maximum stack depth will be `0`.
+    ///
+    /// # Note
+    ///
+    /// The stack depth is usually configured from [`config::Parameters`] via
+    /// [`with_params`][Self::with_params].
+    pub fn with_iret_max_depth(self, depth_exp: u8) -> Self {
+        Self {
+            max_stack_depth: if depth_exp > 0 { 1 << depth_exp } else { 0 },
+            ..self
+        }
+    }
+
     /// Build a [`Tracer`] for the given version of the implicit return feature
     ///
     /// Does not enable implicit returns. New builders are configured for the
