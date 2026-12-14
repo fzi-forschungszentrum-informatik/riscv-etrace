@@ -13,6 +13,31 @@ specification. It provides:
 * support for user-provided and external instruction types and
 * various utilities, including types for handling trace encoder parameters.
 
+## Supported trace features
+
+The specification defines a number of trace features, many of which are
+optional. The following table lists which features are implemented for the
+software trace encoder implementation ("Generator") and the trace decoder
+("Tracer") as well as basic support for the associated packet formats
+("Packets").
+
+| Feature                                   | Generator | Tracer    | Packets   |
+|-------------------------------------------|-----------|-----------|-----------|
+| Basic instruction tracing                 | [x]       | [x]       | [x]       |
+| Delta and full address mode               | [x]       | [x]       |           |
+| Implicit exceptions                       | [ ]       | [ ]       | [x]       |
+| Sequentially inferred jumps               | [x]       | [x]       | [x]       |
+| Implicit returns                          | [ ]       | [x]       | [x]       |
+| Branch predeiction                        | [ ]       | [ ]       | [x]       |
+| Jump target cache                         | [ ]       | [ ]       | [x]       |
+| Basic data tracing                        | [ ]       | [ ]       | [ ]       |
+| Standard Support Packet v1.0 extension    | [x]       | [x]       | [x]       |
+| Implicit Return v1.0 extension            | [ ]       | [x]       |           |
+
+> [!NOTE]
+> The absence of a checkbox indicates that the component does not differentiate
+> between the traces with or without a feature.
+
 ## Supported packet formats
 
 The following packet formats are supported directly by this library:
