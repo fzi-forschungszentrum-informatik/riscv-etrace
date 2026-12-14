@@ -42,6 +42,7 @@
 //! * delta/full address mode
 //! * sequentially inferred jumps
 //! * implicit return ([tracer] only, known to be broken by specification)
+//! * implicit return v0.1 extension ([tracer] only)
 //!
 //! # Crate features
 //!
