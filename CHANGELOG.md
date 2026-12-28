@@ -8,6 +8,10 @@ is based on https://keepachangelog.com/en/1.1.0/.
 ### Fixed
 
 - Fixed decoding of branch count in `decoder::payload::BranchCount`
+- The `packet::decoder::Decode` impl for `packet::decoder::encap::Packet` would
+  previously miscalculate the packet length for packets with exend = 0 if the
+  `packet::decoder::Decoder` was configured with a non-zero timestamp width at
+  the same time.
 
 ## 0.7.0 - 2026-01-24
 
