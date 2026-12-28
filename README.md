@@ -23,20 +23,20 @@ software trace encoder implementation ("Generator") and the trace decoder
 
 | Feature                                   | Generator | Tracer    | Packets   |
 |-------------------------------------------|-----------|-----------|-----------|
-| Basic instruction tracing                 | [x]       | [x]       | [x]       |
-| Delta and full address mode               | [x]       | [x]       |           |
-| Implicit exceptions                       | [ ]       | [ ]       | [x]       |
-| Sequentially inferred jumps               | [x]       | [x]       | [x]       |
-| Implicit returns                          | [ ]       | [x]       | [x]       |
-| Branch predeiction                        | [ ]       | [ ]       | [x]       |
-| Jump target cache                         | [ ]       | [ ]       | [x]       |
-| Basic data tracing                        | [ ]       | [ ]       | [ ]       |
-| Standard Support Packet v1.0 extension    | [x]       | [x]       | [x]       |
-| Implicit Return v1.0 extension            | [ ]       | [x]       |           |
+| Basic instruction tracing                 | ✔         | ✔         | ✔         |
+| Delta and full address mode               | ✔         | ✔         | N/A       |
+| Implicit exceptions                       |           |           | ✔         |
+| Sequentially inferred jumps               | ✔         | ✔         | N/A       |
+| Implicit returns                          |           | ✔         | ✔         |
+| Branch prediction                         |           |           | ✔         |
+| Jump target cache                         |           |           | ✔         |
+| Basic data tracing                        |           |           |           |
+| Standard Support Packet v1.0 extension    | ✔         | ✔         | ✔         |
+| Implicit Return v1.0 extension            |           | ✔         | N/A       |
 
 > [!NOTE]
-> The absence of a checkbox indicates that the component does not differentiate
-> between the traces with or without a feature.
+> N/A indicates that the component does not differentiate between the traces
+> with or without a feature.
 
 ## Supported packet formats
 
