@@ -72,9 +72,11 @@ impl<'a, 'd, U> Decode<'a, 'd, U> for Packet<'a, 'd, U> {
 
         match core::num::NonZeroU8::new(length) {
             Some(length) => {
-                let length = usize::from(length.get())
-                    + usize::from(decoder.hart_index_width >> 3)
-                    + usize::from(decoder.timestamp_width);
+                let mut length = usize::from(length.get())
+                    + usize::from(decoder.hart_index_width >> 3);
+                if extend {
+                    length += usize::from(decoder.timestamp_width);
+                }
 
                 let remaining = decoder.split_data(decoder.byte_pos() + length)?;
                 let src_id = decoder.read_bits(decoder.hart_index_width)?;
