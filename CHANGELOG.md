@@ -10,6 +10,10 @@ is based on https://keepachangelog.com/en/1.1.0/.
 - `packet::encap::Packet`s were not correctly decoded if the width of the srcID
   field was not a multiple of 8 bits.
 - Fixed decoding of branch count in `decoder::payload::BranchCount`
+- The `packet::decoder::Decode` impl for `packet::decoder::encap::Packet` would
+  previously miscalculate the packet length for packets with exend = 0 if the
+  `packet::decoder::Decoder` was configured with a non-zero timestamp width at
+  the same time.
 
 ## 0.5.2 - 2025-11-03
 
