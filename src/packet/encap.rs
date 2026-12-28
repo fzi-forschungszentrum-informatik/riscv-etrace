@@ -98,9 +98,11 @@ impl<'d, U: Clone> Decode<'d, U> for Packet<Decoder<'d, U>> {
             Some(length) => {
                 let src_id_width = decoder.hart_index_width();
                 let timestamp_width = decoder.timestamp_width();
-                let length = usize::from(length.get())
-                    + usize::from(src_id_width >> 3)
-                    + usize::from(timestamp_width);
+                let mut length = usize::from(length.get())
+                    + usize::from(src_id_width >> 3);
+                if extend {
+                    length += usize::from(timestamp_width);
+                }
 
                 let mut payload = decoder.split_off_to(length)?;
                 let src_id = payload.read_bits(src_id_width)?;
